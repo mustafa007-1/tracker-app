@@ -16,25 +16,10 @@ android {
         versionName "1.0"
     }
 
-    signingConfigs {
-        release {
-            def keystoreFile = rootProject.file("tracker-release-key.jks")
-            if (keystoreFile.exists()) {
-                storeFile keystoreFile
-                storePassword System.getenv("TRACKER_STORE_PASSWORD")
-                keyAlias System.getenv("TRACKER_KEY_ALIAS")
-                keyPassword System.getenv("TRACKER_KEY_PASSWORD")
-            }
-        }
-    }
-
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (System.getenv("TRACKER_STORE_PASSWORD") != null) {
-                signingConfig signingConfigs.release
-            }
         }
     }
 
