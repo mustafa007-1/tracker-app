@@ -1,7 +1,7 @@
 name: Build APK
 
 on:
-  workflow_dispatch:   # lets you click "Run workflow" manually on GitHub
+  workflow_dispatch:
   push:
   pull_request:
 
@@ -22,13 +22,17 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
-      # Only when the signing secrets exist; otherwise the release APK is signed with the debug key.
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.TRACKER_KEYSTORE_BASE64 }}
