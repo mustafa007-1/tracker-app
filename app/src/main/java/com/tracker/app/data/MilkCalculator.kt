@@ -8,8 +8,12 @@ data class MilkSummary(
     val thisMonthAmount: Double,
     val thisMonthSkippedDays: List<LocalDate>,
     val totalUnpaidAmount: Double,
+    val unpaidLiters: Double,
+    val unpaidSince: LocalDate,
+    val unpaidSkippedDays: List<LocalDate>,
     val todayIsMilkDay: Boolean,
-    val todayIsSkipped: Boolean
+    val todayIsSkipped: Boolean,
+    val nextMilkDay: LocalDate
 )
 
 /**
@@ -27,10 +31,17 @@ object MilkCalculator {
         return diff >= 0 && diff % 2 == 0L
     }
 
+    /** The first milk day strictly after [day]. */
+    fun nextMilkDayAfter(day: LocalDate, anchorDay: LocalDate): LocalDate {
+        if (day.isBefore(anchorDay)) return anchorDay
+        val diff = day.toEpochDay() - anchorDay.toEpochDay()
+        return day.plusDays(if (diff % 2 == 0L) 2 else 1)
+    }
+
     private fun milkDaysBetween(start: LocalDate, endInclusive: LocalDate, anchorDay: LocalDate): List<LocalDate> {
         if (start.isAfter(endInclusive)) return emptyList()
         val result = mutableListOf<LocalDate>()
-        var day = start
+        var day = if (start.isBefore(anchorDay)) anchorDay else start
         while (!day.isAfter(endInclusive)) {
             if (isMilkDay(day, anchorDay)) result.add(day)
             day = day.plusDays(1)
@@ -46,11 +57,9 @@ object MilkCalculator {
         pricePerLiter: Double,
         litersPerVisit: Double
     ): MilkSummary {
-        val yearMonth = YearMonth.from(today)
-        val monthStart = yearMonth.atDay(1)
-        val monthEndForCalc = if (today.isBefore(yearMonth.atEndOfMonth())) today else yearMonth.atEndOfMonth()
+        val monthStart = YearMonth.from(today).atDay(1)
 
-        val thisMonthMilkDays = milkDaysBetween(monthStart, monthEndForCalc, anchorDay)
+        val thisMonthMilkDays = milkDaysBetween(monthStart, today, anchorDay)
         val thisMonthSkipped = thisMonthMilkDays.filter { it in skippedDays }
         val thisMonthTakenCount = thisMonthMilkDays.size - thisMonthSkipped.size
         val thisMonthLiters = thisMonthTakenCount * litersPerVisit
@@ -58,19 +67,20 @@ object MilkCalculator {
 
         val unpaidRangeStart = paidThroughDay.plusDays(1)
         val unpaidMilkDays = milkDaysBetween(unpaidRangeStart, today, anchorDay)
-        val unpaidTakenCount = unpaidMilkDays.count { it !in skippedDays }
-        val totalUnpaidAmount = unpaidTakenCount * litersPerVisit * pricePerLiter
-
-        val todayIsMilkDay = isMilkDay(today, anchorDay)
-        val todayIsSkipped = today in skippedDays
+        val unpaidSkipped = unpaidMilkDays.filter { it in skippedDays }
+        val unpaidLiters = (unpaidMilkDays.size - unpaidSkipped.size) * litersPerVisit
 
         return MilkSummary(
             thisMonthLiters = thisMonthLiters,
             thisMonthAmount = thisMonthAmount,
             thisMonthSkippedDays = thisMonthSkipped.sortedDescending(),
-            totalUnpaidAmount = totalUnpaidAmount,
-            todayIsMilkDay = todayIsMilkDay,
-            todayIsSkipped = todayIsSkipped
+            totalUnpaidAmount = unpaidLiters * pricePerLiter,
+            unpaidLiters = unpaidLiters,
+            unpaidSince = unpaidRangeStart,
+            unpaidSkippedDays = unpaidSkipped.sortedDescending(),
+            todayIsMilkDay = isMilkDay(today, anchorDay),
+            todayIsSkipped = today in skippedDays,
+            nextMilkDay = nextMilkDayAfter(today, anchorDay)
         )
     }
 }

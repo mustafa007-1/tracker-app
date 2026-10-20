@@ -1,176 +1,148 @@
-# Tracker — Milk / Rentees / Garage Rent tracker
+# Tracker
 
-A personal-use Android app (Kotlin + Jetpack Compose, Material 3, Room, DataStore).
-100% offline — no internet permission, no cloud, no analytics.
+**Milk, rent and garage tracker for Android.** Built with Kotlin, Jetpack Compose and Material 3.
 
-## Why you're getting source code, not a ready APK
+Tracker keeps the household accounts in one place: the every-other-day milk delivery and its bill,
+monthly rent from rentees, and the garage rent. It works fully offline. It has no internet permission,
+no accounts and no analytics, and your data stays on your phone.
 
-I built this entire project for you, but I generate it inside a sandboxed
-environment that only has access to npm/PyPI/GitHub-style package mirrors —
-it does **not** have access to Google's Maven repository or the Android SDK,
-which are required to actually run Gradle and compile an Android app. So I
-can't compile/sign the APK myself in this conversation.
+![Platform](https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84)
+![Kotlin](https://img.shields.io/badge/Kotlin-1.9-7F52FF)
+![License](https://img.shields.io/badge/license-All%20rights%20reserved-red)
 
-The good news: turning this project into an installed APK on your phone takes
-about 10 minutes once it's open in Android Studio, and the steps below are
-exact and copy-pasteable.
+---
 
-## 1. Requirements
+## Features
 
-- **Android Studio** (Ladybug/2024.2 or newer) — free, from developer.android.com/studio
-- That's it — Android Studio bundles the JDK and will download the Android
-  SDK + Gradle + all libraries automatically the first time you open the
-  project (it needs internet for this one-time setup).
+### Milk
+- **Every-other-day schedule.** Milk days repeat every 2 days from a start day you choose.
+- **One-tap daily answer.** On a milk day, the Home screen asks *"Aaj doodh laya?"* and you tap **Haan** or **Nahi**.
+- **Running bill.** The unpaid amount keeps adding up across months until you tap **Mark as Paid**. Skipped days are not charged.
+- **Skipped days.** Add past or future skips with the date picker (only milk days can be picked), and remove them with one tap.
+- **Payment history with undo.** Every *Mark as Paid* is recorded, so a mistaken one can be undone.
 
-## 2. Open the project
+### Rentees
+- Add, edit and delete rentees. Each one has a monthly rent and any previous dues.
+- Tap the **Paid / Not Paid** pill to set this month's status.
+- **Automatic month rollover.** When a new month starts, unpaid rent moves into *pending previous*. This includes every month the app wasn't opened.
+- Use **Mark received** when someone pays off their old dues.
+- See the totals pending and collected this month, plus recent payments.
 
-1. Unzip `TrackerApp.zip` somewhere on your computer.
-2. Open Android Studio → **Open** → select the unzipped `TrackerApp` folder.
-3. Wait for "Gradle sync" to finish (progress bar at the bottom). First sync
-   can take a few minutes as it downloads dependencies.
+### Garage
+- Monthly garage rent with the same rollover rules.
+- Paid / Not Paid toggle, editable previous dues, a **Dues paid** button and payment history.
 
-## 3. Try it on your phone first (recommended)
+### Reminder
+- A daily notification at a time you choose: *"mene doodh leke ana ha aj ya ni"*.
+- On milk days the notification has **Haan, laya / Nahi** buttons, so you can answer without opening the app.
+- It can be set to remind on milk days only, or switched off completely.
+- The reminder survives reboots, app updates and time-zone changes.
 
-1. On your phone: Settings → About phone → tap "Build number" 7 times to
-   enable Developer Options → enable **USB debugging**.
-2. Plug your phone into your computer, allow the debugging prompt.
-3. In Android Studio, pick your device from the toolbar dropdown and click
-   the green ▶ **Run** button. The app installs and launches directly —
-   no signing needed for this.
+### Everything else
+- **Home dashboard.** Shows the milk bill, rent pending, garage status and the grand total, and updates live.
+- **Backup and restore.** Export all data to a `.json` file and restore it on another phone.
+- **Currency symbol.** Choose ₹, Rs, PKR, $ or type your own.
+- Light and dark themes, plus Material You colours on Android 12+.
 
-## 4. Build a signed release APK
+---
 
-You have two options — pick whichever suits you.
+## Install
 
-### Option A — Android Studio (fastest if you're willing to install it)
+### Download a built APK (easiest)
+1. Open the repository's **Actions** tab and select the latest green **Build APK** run.
+2. Under **Artifacts**, download **Tracker-release-apk** and unzip it.
+3. Copy the `.apk` to your phone, open it, and allow installs from that source.
 
-1. **Build menu → Generate Signed App Bundle / APK…**
-2. Choose **APK** → Next.
-3. Click **Create new…** to make a keystore (you only do this once — keep the
-   `.jks` file and passwords safe, you'll need them for any future updates):
-   - Key store path: pick a folder, e.g. `tracker-release-key.jks`
-   - Password: choose a strong password (write it down)
-   - Alias: `tracker`, with its own password
-   - Validity: 25 years is fine
-   - Fill in any name/org fields (they can be anything for a personal app)
-4. Next → select **release** build variant → check both **V1** and **V2**
-   signature versions → **Finish**.
-5. Android Studio builds the APK and shows a notification "APK generated
-   successfully" with a **locate** link. The file will be at:
-   `app/release/app-release.apk`
+Every push to `main` builds a new APK automatically.
 
-### Option B — GitHub Actions (build entirely in the cloud, nothing installed locally)
+> Without signing secrets (below), the APK is signed with a debug key. That works fine for personal
+> use. If you later switch to your own release key, uninstall the debug-signed version first.
+> **Make a backup first** (Settings → Export backup), because uninstalling deletes the app's data.
 
-This project already includes `.github/workflows/build-apk.yml`, which
-builds and signs the APK on GitHub's servers every time you push. Steps:
+### Build it yourself
+Requirements: **Android Studio** (Ladybug 2024.2 or newer), or JDK 17 + Android SDK 34.
 
-1. **Create a GitHub account** if you don't have one (github.com — free).
-2. **Create a new repository** — click the `+` top-right → *New repository*
-   → name it e.g. `tracker-app` → set it to **Private** → Create.
-3. **Upload the project** — on the new repo's page: *Add file* → *Upload
-   files* → drag the entire unzipped `TrackerApp` folder (including the
-   hidden `.github` folder — if your OS hides it, show hidden files first)
-   into the browser window → scroll down → *Commit changes*.
-   - If drag-and-drop of a whole folder doesn't work in your browser, zip
-     the `.github` folder separately and upload/extract it, or use
-     **github.dev**: go to your repo, press `.` on your keyboard to open a
-     free in-browser VS Code editor, and drag files there instead.
-4. **Generate a signing keystore using GitHub Codespaces** (a free
-   browser-based dev environment — no local install):
-   - On your repo page, click the green **Code** button → **Codespaces**
-     tab → **Create codespace on main**. Wait for it to load (it's a full
-     VS Code in your browser with a JDK already installed).
-   - In the Codespace's terminal (bottom panel), run:
-     ```bash
-     keytool -genkeypair -v -keystore tracker-release-key.jks \
-       -alias tracker -keyalg RSA -keysize 2048 -validity 9125
-     ```
-   - It will ask for a keystore password, your name/org (anything is fine),
-     and whether the key password should match the keystore password (yes
-     is simplest — just press Enter).
-   - Then base64-encode it so it can be pasted into a GitHub Secret:
-     ```bash
-     base64 -w 0 tracker-release-key.jks > keystore-base64.txt
-     cat keystore-base64.txt
-     ```
-   - Copy the entire printed output (it's one long line).
-   - **Delete the codespace when done** (Codespaces tab → your codespace →
-     ⋯ → Delete) so the keystore doesn't linger anywhere, and keep a copy of
-     the `.jks` file and your passwords somewhere safe on your own computer
-     for future updates — download it from the Codespace via right-click →
-     Download on the file in the Explorer panel before deleting.
-5. **Add 4 GitHub Secrets** — repo → **Settings** → **Secrets and variables**
-   → **Actions** → **New repository secret**, add each of these:
-   | Name | Value |
+```bash
+git clone https://github.com/mustafa007-1/tracker-app.git
+cd tracker-app
+./gradlew assembleRelease        # APK -> app/build/outputs/apk/release/
+./gradlew testDebugUnitTest      # run the unit tests
+```
+
+Or open the folder in Android Studio and press **Run ▶** with your phone connected (USB debugging on).
+
+---
+
+## Signing with your own key (optional)
+
+1. Create a keystore once and keep it and its passwords safe. You need the same key for every future update.
+   ```bash
+   keytool -genkeypair -v -keystore tracker-release-key.jks \
+     -alias tracker -keyalg RSA -keysize 2048 -validity 9125
+   base64 -w 0 tracker-release-key.jks   # copy the output
+   ```
+2. In the GitHub repo, go to **Settings → Secrets and variables → Actions** and add:
+
+   | Secret | Value |
    |---|---|
-   | `TRACKER_KEYSTORE_BASE64` | the long base64 string you copied |
-   | `TRACKER_STORE_PASSWORD` | the keystore password you chose |
+   | `TRACKER_KEYSTORE_BASE64` | the base64 text from step 1 |
+   | `TRACKER_STORE_PASSWORD` | keystore password |
    | `TRACKER_KEY_ALIAS` | `tracker` |
-   | `TRACKER_KEY_PASSWORD` | the key password you chose (same as store password if you pressed Enter) |
-6. **Run the build** — go to the **Actions** tab → **Build Signed APK** on
-   the left → **Run workflow** button → **Run workflow**. It takes about
-   3–5 minutes.
-7. **Download the APK** — click the finished run → scroll to **Artifacts**
-   → download **Tracker-release-apk** (a zip containing `app-release.apk`).
+   | `TRACKER_KEY_PASSWORD` | key password |
 
-## 5. Install it on your phone
+3. Re-run the **Build APK** workflow. The APK is now signed with your key.
 
-1. Copy `app-release.apk` to your phone (USB transfer, or email/Drive to
-   yourself, or `adb install app-release.apk` from a terminal).
-2. On your phone, open the file. Android will ask to allow installs from
-   this source the first time — allow it, then **Install**.
-3. Works on Android 8.0 (API 26) and up, as specified.
+To sign locally, put `tracker-release-key.jks` in the project root and set the same three
+`TRACKER_*` variables in your environment. `*.jks` files are git-ignored and never get committed.
 
-## 6. For reliable daily notifications
+---
 
-Android aggressively manages background alarms on some phones (especially
-Xiaomi, Oppo, Vivo, Huawei, and some Samsung models). For the 8 AM reminder
-to fire reliably every day:
+## Reliable notifications
 
-- When first opened, the app will ask for **notification permission**
-  (Android 13+) — allow it.
-- Go to your phone's Settings → Apps → Tracker → Battery → set to
-  **Unrestricted** / disable battery optimization for this app.
-- On MIUI/ColorOS/etc. phones, also check for an "Autostart" toggle for
-  Tracker and enable it.
+Some phones (Xiaomi, Oppo, Vivo, Huawei, some Samsung models) stop background alarms. To keep the reminder working:
+- Allow **notifications** when the app asks (Android 13+).
+- Go to **Settings → Open app settings → Battery** and choose **Unrestricted**.
+- On MIUI / ColorOS, also turn on **Autostart** for Tracker.
 
-## How the app works (so the numbers make sense)
+---
 
-- **Milk schedule**: the very first day you open the app becomes the
-  "anchor" day. Milk days are the anchor day, then every other day after
-  that (anchor, anchor+2, anchor+4, …), 2 liters each visit by default.
-- **Skipped days** subtract from that schedule (no charge for that visit).
-  You can add/remove skipped days manually from the Milk tab (+ button) —
-  useful if you need to correct a day or add one from before you started
-  using the app.
-- **Total unpaid** automatically carries forward: it's the value of every
-  milk day since you last tapped **"Mark as Paid"**, minus skips — so it
-  naturally spans multiple months if you don't pay every month.
-- **Rentees & Garage**: at the start of a new calendar month, if last
-  month's rent wasn't marked Paid, it rolls into "Pending previous"
-  automatically and the current-month toggle resets to Not Paid.
-- All data lives in a local Room database + DataStore preferences under the
-  app's private storage — nothing leaves the phone, no internet permission
-  is even declared in the manifest.
+## How the numbers are calculated
+
+| | Rule |
+|---|---|
+| Milk day | The start day, then every 2nd day after it |
+| Milk bill | (milk days since the last payment − skipped days) × liters per visit × price per liter |
+| "This month" | The same calculation, limited to the 1st of this month through today |
+| Rent rollover | When a new month starts: pending previous += last month's rent if it was unpaid, plus the full rent for every month the app wasn't opened |
+| Total pending (rentee / garage) | pending previous + this month's rent if it isn't paid yet |
+
+Changing the price or liters per visit applies to the whole unpaid period. Settle the bill
+before you change the price if you want the old rate to apply to past milk.
+
+---
 
 ## Project structure
 
 ```
 app/src/main/java/com/tracker/app/
-  MainActivity.kt              — nav host + bottom navigation, permission request
-  TrackerApplication.kt        — app-wide repository instance
-  data/                        — Room entities/DAOs, DataStore prefs, MilkCalculator, Repository
-  notification/                — AlarmManager scheduling, BroadcastReceivers, notification builder
-  ui/home, ui/milk,
-  ui/rentees, ui/garage,
-  ui/settings                  — one ViewModel + one Screen per section
-  ui/theme                     — Material 3 light/dark theme
-  ui/components                — shared Compose widgets (stat cards, status pill, formatters)
+├── MainActivity.kt          bottom navigation, permission request, foreground housekeeping
+├── TrackerApplication.kt    app-wide repository
+├── data/                    Room (skipped days, rentees, payments), DataStore settings,
+│                            MilkCalculator + RentMath (pure logic), repository, backup
+├── notification/            daily alarm, reminder + action buttons, reboot handling
+└── ui/                      home, milk, rentees, garage, settings, theme, shared components
+app/src/test/                unit tests for the milk and rent calculations
+.github/workflows/           CI: tests + APK build on every push
 ```
 
-## If Gradle sync shows a version error
+Tech: Kotlin 1.9 · Compose BOM 2024.06 · Material 3 · Room 2.6 · DataStore · AGP 8.5 · Gradle 8.7 · min SDK 26, target SDK 34.
 
-Dependency versions here (AGP 8.5.2, Kotlin 1.9.24, Compose BOM 2024.06.00)
-were current as of this writing. If Android Studio suggests newer compatible
-versions during sync, accepting its suggestion is safe — the code doesn't
-depend on anything version-specific.
+---
+
+## Copyright
+
+Copyright © 2026 **Mustafa** ([@mustafa007-1](https://github.com/mustafa007-1)). All rights reserved.
+
+This is proprietary software. You may not copy, modify, distribute or sell the source code or the
+app without written permission. See [LICENSE](LICENSE) for details. To ask for permission,
+contact the owner through their [GitHub profile](https://github.com/mustafa007-1).

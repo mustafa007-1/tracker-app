@@ -3,6 +3,7 @@ package com.tracker.app.ui.rentees
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -13,8 +14,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tracker.app.data.Rentee
+import com.tracker.app.ui.components.LocalCurrency
+import com.tracker.app.ui.components.plainNumber
 
 @Composable
 fun AddEditRenteeDialog(
@@ -22,9 +28,16 @@ fun AddEditRenteeDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, monthlyRent: Double, pendingPrevious: Double) -> Unit
 ) {
+    val currency = LocalCurrency.current
     var name by remember { mutableStateOf(existing?.name ?: "") }
-    var rent by remember { mutableStateOf(existing?.monthlyRent?.toString() ?: "") }
-    var pending by remember { mutableStateOf(existing?.pendingPrevious?.toString() ?: "0") }
+    var rent by remember { mutableStateOf(existing?.monthlyRent?.let(::plainNumber) ?: "") }
+    var pending by remember { mutableStateOf(existing?.pendingPrevious?.let(::plainNumber) ?: "0") }
+
+    val rentValue = rent.trim().toDoubleOrNull()
+    val pendingValue = if (pending.isBlank()) 0.0 else pending.trim().toDoubleOrNull()
+    val rentValid = rentValue != null && rentValue >= 0
+    val pendingValid = pendingValue != null && pendingValue >= 0
+    val canSave = name.isNotBlank() && rentValid && pendingValid
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -34,30 +47,35 @@ fun AddEditRenteeDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") }
+                    label = { Text("Name") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
                 )
-                Spacer(modifier = androidx.compose.ui.Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = rent,
                     onValueChange = { rent = it },
-                    label = { Text("Monthly rent (₹)") }
+                    label = { Text("Monthly rent ($currency)") },
+                    singleLine = true,
+                    isError = rent.isNotEmpty() && !rentValid,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
-                Spacer(modifier = androidx.compose.ui.Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = pending,
                     onValueChange = { pending = it },
-                    label = { Text("Pending previous months (₹)") }
+                    label = { Text("Pending previous months ($currency)") },
+                    singleLine = true,
+                    isError = !pendingValid,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
             }
         },
         confirmButton = {
-            Button(onClick = {
-                val rentValue = rent.toDoubleOrNull() ?: 0.0
-                val pendingValue = pending.toDoubleOrNull() ?: 0.0
-                if (name.isNotBlank()) {
-                    onSave(name.trim(), rentValue, pendingValue)
-                }
-            }) { Text("Save") }
+            Button(
+                onClick = { onSave(name.trim(), rentValue ?: 0.0, pendingValue ?: 0.0) },
+                enabled = canSave
+            ) { Text("Save") }
         },
         dismissButton = {
             OutlinedButton(onClick = onDismiss) { Text("Cancel") }

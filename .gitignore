@@ -9,3 +9,6 @@
 .cxx
 *.jks
 *.keystore
+build/
+.kotlin/
+*.apk

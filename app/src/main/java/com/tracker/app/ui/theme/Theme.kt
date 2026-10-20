@@ -44,7 +44,8 @@ fun TrackerTheme(
     if (!view.isInEditMode) {
         val activity = view.context as? Activity
         activity?.window?.let { window ->
-            window.statusBarColor = colorScheme.primary.toArgb()
+            // Match the screen background so the light/dark status bar icons stay readable.
+            window.statusBarColor = colorScheme.background.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }

@@ -6,21 +6,26 @@ import android.content.Intent
 import com.tracker.app.data.PreferencesManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+/** Alarms are wiped on reboot, app update and clock changes, so put the daily reminder back. */
 class BootReceiver : BroadcastReceiver() {
+
+    private val handledActions = setOf(
+        Intent.ACTION_BOOT_COMPLETED,
+        Intent.ACTION_MY_PACKAGE_REPLACED,
+        Intent.ACTION_TIME_CHANGED,
+        Intent.ACTION_TIMEZONE_CHANGED
+    )
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action !in handledActions) return
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val prefs = PreferencesManager(context)
-                val hour = prefs.notifHour.first()
-                val minute = prefs.notifMinute.first()
                 NotificationHelper.createChannel(context)
-                AlarmScheduler.schedule(context, hour, minute)
+                AlarmScheduler.reschedule(context, PreferencesManager(context))
             } finally {
                 pendingResult.finish()
             }
