@@ -1,9 +1,9 @@
-name: Build Signed APK
+name: Build APK
 
 on:
   workflow_dispatch:   # lets you click "Run workflow" manually on GitHub
   push:
-    branches: [ main ]
+  pull_request:
 
 jobs:
   build:
@@ -22,18 +22,28 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.7
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Grant execute permission to gradlew
         run: chmod +x gradlew
 
+      # Only when the signing secrets exist; otherwise the release APK is signed with the debug key.
       - name: Decode keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.TRACKER_KEYSTORE_BASE64 }}
-        run: echo "$KEYSTORE_BASE64" | base64 -d > tracker-release-key.jks
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > tracker-release-key.jks
+            echo "Release keystore found - APK will be signed with your key."
+          else
+            echo "No TRACKER_KEYSTORE_BASE64 secret - APK will be signed with the debug key."
+          fi
 
-      - name: Build signed release APK
+      - name: Run unit tests
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build release APK
         env:
           TRACKER_STORE_PASSWORD: ${{ secrets.TRACKER_STORE_PASSWORD }}
           TRACKER_KEY_ALIAS: ${{ secrets.TRACKER_KEY_ALIAS }}
@@ -44,4 +54,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Tracker-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

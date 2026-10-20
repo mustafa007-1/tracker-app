@@ -11,18 +11,24 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface RenteeDao {
 
-    @Query("SELECT * FROM rentees ORDER BY name ASC")
+    @Query("SELECT * FROM rentees ORDER BY name COLLATE NOCASE ASC")
     fun observeAll(): Flow<List<Rentee>>
 
-    @Query("SELECT * FROM rentees ORDER BY name ASC")
+    @Query("SELECT * FROM rentees ORDER BY name COLLATE NOCASE ASC")
     suspend fun getAllOnce(): List<Rentee>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(rentee: Rentee): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(rentees: List<Rentee>)
 
     @Update
     suspend fun update(rentee: Rentee)
 
     @Delete
     suspend fun delete(rentee: Rentee)
+
+    @Query("DELETE FROM rentees")
+    suspend fun deleteAll()
 }
