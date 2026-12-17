@@ -70,7 +70,7 @@ fun MoneyScreen(viewModel: PlanViewModel) {
                     val day = if (isNow) state.today else month.atEndOfMonth().coerceAtMost(state.today)
                     editing = Expense(amount = 0.0, category = ExpenseCategory.OTHER, note = "", epochDay = day.toEpochDay())
                 },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                icon = { Icon(Icons.Filled.Add, contentDescription = "Add expense") }, // the text is not read out
                 text = { Text("Add expense") }
             )
         }

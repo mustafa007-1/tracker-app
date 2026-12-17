@@ -70,8 +70,8 @@ object MoneyMath {
             .sortedByDescending { it.amount }
 
     /**
-     * What the month adds up to if spending goes on like this. Null in the first week: too early to say.
+     * What the month adds up to if spending goes on like this. Null without spending and in the first week: too early to say.
      */
     fun forecast(spentThisMonth: Double, today: LocalDate): Double? =
-        if (today.dayOfMonth < 8) null else spentThisMonth / today.dayOfMonth * YearMonth.from(today).lengthOfMonth()
+        if (today.dayOfMonth < 8 || spentThisMonth <= 0) null else spentThisMonth / today.dayOfMonth * YearMonth.from(today).lengthOfMonth()
 }

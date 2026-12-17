@@ -76,7 +76,7 @@ fun CalendarScreen(viewModel: PlanViewModel) {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { editing = Reminder(title = "", startEpochDay = selectedEpoch) },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                icon = { Icon(Icons.Filled.Add, contentDescription = "Add reminder") }, // the text is not read out
                 text = { Text("Add") }
             )
         }

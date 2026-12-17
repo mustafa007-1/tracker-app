@@ -49,7 +49,8 @@ object WhenParser {
     private const val NIGHT = "raat|night"
     private const val PART = "$MORNING|$NOON|$EVENING|$NIGHT"
     private const val BAJE = "baje|bajay|bajey|bje|bjy"
-    private const val CLOCK = """(\d{1,2})(?:[:.]([0-5]\d))?"""
+    // Not "[:.]": Android's regex engine reads "[:" as the start of a character class and crashes.
+    private const val CLOCK = """(\d{1,2})(?:[.:]([0-5]\d))?"""
 
     private class Text(var value: String) {
         /** If [pattern] is found, removes it and returns its groups. */

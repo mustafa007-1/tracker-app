@@ -70,7 +70,7 @@ fun MilkScreen(viewModel: MilkViewModel) {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { showDatePicker = true },
-                icon = { Icon(Icons.Filled.EventBusy, contentDescription = null) },
+                icon = { Icon(Icons.Filled.EventBusy, contentDescription = "Add skipped day") }, // the text is not read out
                 text = { Text("Add skipped day") }
             )
         }

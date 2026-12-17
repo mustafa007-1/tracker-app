@@ -43,10 +43,11 @@ def step(name, f):
     global ok, bad
     try: f(); ok += 1; say("PASS", name)
     except Exception as e:
-        bad += 1; say("FAIL", name, "-", e); say(traceback.format_exc(limit=3)); shot("fail_" + re.sub(r"\W+", "_", name)); say("crash log:", crash()[-3000:])
-        sh("input keyevent 4")
+        bad += 1; say("FAIL", name, "-", e); say(traceback.format_exc(limit=3)); shot("fail_" + re.sub(r"\W+", "_", name)); say("crash log:", crash()[:1500]); sh("logcat -b crash -c")
+        launch()
 def ask(t, save=False, name=None):
-    wait("Assistant"); field(); typ(t)
+    if not find("Type here") and not any(n[2] == "android.widget.EditText" for n in nodes()): tap("Assistant")
+    field(); typ(t)
     if name: shot(name + "_typed")
     tap("Send"); hide(); time.sleep(.8)
     if name: shot(name + "_answer")
@@ -54,6 +55,7 @@ def ask(t, save=False, name=None):
         tap("Save", last=True)
         if name: shot(name + "_saved")
 
+r = subprocess.run("./gradlew connectedDebugAndroidTest --console=plain 2>&1 | tail -40", shell=True, capture_output=True, text=True); say("ON ANDROID:", r.stdout[-2500:])
 sh("settings put global window_animation_scale 0"); sh("settings put system time_12_24 12"); sh("cmd locale set-app-locales com.tracker.app --locales en-US")
 def old():
     r = adb("install", "-r", "-g", os.environ["OLD"]); say(r.stdout.decode()[-200:]); launch(); wait("Quick Summary", s=40)
@@ -81,7 +83,7 @@ step("free", lambda: (ask("Am I free tomorrow?", name="free"), wait("Free tomorr
 def money(): tap("Money"); wait("Transport"); shot("money"); tap("Set a monthly budget"); replace_text("30000"); hide(); tap("Save"); wait("Monthly budget: Rs 30,000"); shot("money_budget"); sh("input swipe 500 1700 500 600 300"); time.sleep(1); shot("money_list")
 step("money", money)
 step("today", lambda: (tap("Today"), wait("Plan"), shot("today"), sh("input swipe 500 1700 500 600 300"), time.sleep(1), shot("today_more")))
-step("calendar", lambda: (tap("Calendar"), time.sleep(1), shot("calendar"), tap("Add"), wait("New reminder"), shot("dialog"), tap("Cancel")))
+step("calendar", lambda: (tap("Calendar"), time.sleep(1), shot("calendar"), tap("Add reminder"), wait("New reminder"), shot("dialog"), tap("Cancel")))
 def ring():
     tap("Assistant"); ask("remind me in 2 minutes to drink water", save=True); sh("input keyevent 3"); t = time.time(); seen = False
     while time.time() - t < 200 and not seen: time.sleep(3); seen = "Drink water" in sh("dumpsys notification --noredact")
@@ -95,7 +97,7 @@ def restart(): sh("am force-stop com.tracker.app"); launch(); wait("Plan"); tap(
 step("data is there after a restart", restart)
 def dark(): sh("cmd uimode night yes"); time.sleep(3); launch(); tap("Today"); shot("dark_today"); tap("Money"); shot("dark_money"); tap("Assistant"); time.sleep(1); shot("dark_assistant"); sh("cmd uimode night no"); time.sleep(2)
 step("dark mode", dark)
-def rotate(): launch(); tap("Calendar"); sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); shot("landscape"); sh("settings put system user_rotation 0"); time.sleep(2); wait("Add")
+def rotate(): launch(); tap("Calendar"); sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); shot("landscape"); sh("settings put system user_rotation 0"); time.sleep(2); wait("Add reminder")
 step("landscape", rotate)
 def ai(): tap("More"); tap("Settings"); sh("input swipe 500 1700 500 700 300"); time.sleep(1); tap("Online AI"); wait("API key"); shot("ai"); tap("Cancel")
 step("AI dialog", ai)

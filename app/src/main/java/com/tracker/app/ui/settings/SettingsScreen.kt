@@ -400,7 +400,11 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onCheck
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 12.dp)
+            ) {
                 Text(title, style = MaterialTheme.typography.bodyLarge)
                 Text(
                     subtitle,
