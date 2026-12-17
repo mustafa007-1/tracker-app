@@ -146,9 +146,10 @@ fun AssistantScreen(viewModel: AssistantViewModel) {
                 value = input,
                 onValueChange = { input = it },
                 placeholder = { Text("Type here") },
-                maxLines = 4,
+                singleLine = true,
                 shape = RoundedCornerShape(28.dp),
-                // An English keyboard turns "shaam 5 baje dawai" into "Shawn 5 bake Dawson".
+                // An English keyboard turns "shaam 5 baje dawai" into "Shawn 5 bake Dawson". Older keyboards only
+                // respect autoCorrect = false in a field with a single line.
                 keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { send(input) }),
                 modifier = Modifier.weight(1f)
