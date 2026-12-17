@@ -49,6 +49,7 @@ import com.tracker.app.ui.components.SectionHeader
 import com.tracker.app.ui.components.formatDay
 import com.tracker.app.ui.components.formatLiters
 import com.tracker.app.ui.components.money
+import com.tracker.app.ui.milk.alsoUnpaidOption
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -56,7 +57,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private enum class EditDialog { PRICE, LITERS, GARAGE, TIME, START_DATE, CURRENCY, RESTORE }
+private enum class EditDialog { PRICE, LITERS, GARAGE, TIME, START_DATE, CURRENCY, RESTORE, AI }
 
 private val timeFormatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH)
 
@@ -65,6 +66,8 @@ private val timeFormatter = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLIS
 fun SettingsScreen(viewModel: SettingsViewModel) {
     val state by viewModel.uiState.collectAsState()
     val message by viewModel.message.collectAsState()
+    val ai by viewModel.ai.collectAsState()
+    val startDayQuestion by viewModel.startDayQuestion.collectAsState()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -108,14 +111,14 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             item {
                 SettingRow(
                     title = "Milk price per liter",
-                    value = money(milk?.pricePerLiter ?: 0.0),
+                    value = money(milk?.plan?.pricePerLiter ?: 0.0),
                     onClick = { dialog = EditDialog.PRICE }
                 )
             }
             item {
                 SettingRow(
                     title = "Liters per visit",
-                    value = formatLiters(milk?.litersPerVisit ?: 0.0),
+                    value = formatLiters(milk?.plan?.litersPerVisit ?: 0.0),
                     onClick = { dialog = EditDialog.LITERS }
                 )
             }
@@ -163,6 +166,17 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 ) { Text("Open app settings (battery / notifications)") }
             }
 
+            item { SectionHeader("Assistant") }
+            item {
+                SwitchRow(
+                    title = "Online AI",
+                    subtitle = if (ai.ready) "On: ${ai.provider.label}, ${ai.model}. Turn off to delete the key."
+                    else "Off: the assistant works offline. Needs your own API key.",
+                    checked = ai.ready,
+                    onCheckedChange = { if (it) dialog = EditDialog.AI else viewModel.turnAiOff() }
+                )
+            }
+
             item { SectionHeader("Garage & display") }
             item {
                 SettingRow(
@@ -182,7 +196,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             item { SectionHeader("Backup") }
             item {
                 Text(
-                    "Data sirf is phone par store hota hai (offline). Phone badalne se pehle backup file save karein.",
+                    "Data sirf is phone par store hota hai. Phone badalne se pehle backup file save karein.",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -214,10 +228,11 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
         EditDialog.PRICE -> NumberInputDialog(
             title = "Milk price per liter",
             label = "Price (${state.currency})",
-            initial = milk?.pricePerLiter ?: 0.0,
+            initial = milk?.plan?.pricePerLiter ?: 0.0,
+            option = alsoUnpaidOption(state.milkSummary),
             onDismiss = { dialog = null },
-            onConfirm = {
-                viewModel.setMilkPrice(it)
+            onConfirm = { value, alsoUnpaid ->
+                viewModel.setMilkPrice(value, alsoUnpaid)
                 dialog = null
             }
         )
@@ -225,10 +240,11 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
         EditDialog.LITERS -> NumberInputDialog(
             title = "Liters per visit",
             label = "Liters",
-            initial = milk?.litersPerVisit ?: 0.0,
+            initial = milk?.plan?.litersPerVisit ?: 0.0,
+            option = alsoUnpaidOption(state.milkSummary),
             onDismiss = { dialog = null },
-            onConfirm = {
-                viewModel.setLitersPerVisit(it)
+            onConfirm = { value, alsoUnpaid ->
+                viewModel.setLitersPerVisit(value, alsoUnpaid)
                 dialog = null
             }
         )
@@ -238,8 +254,8 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
             label = "Rent (${state.currency})",
             initial = state.garage.rent,
             onDismiss = { dialog = null },
-            onConfirm = {
-                viewModel.setGarageRent(it)
+            onConfirm = { value, _ ->
+                viewModel.setGarageRent(value)
                 dialog = null
             }
         )
@@ -276,7 +292,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                         onClick = {
                             dateState.selectedDateMillis?.let { millis ->
                                 // DatePicker reports the selected day as UTC midnight.
-                                viewModel.setMilkStartDate(
+                                viewModel.changeMilkStartDate(
                                     Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
                                 )
                             }
@@ -318,13 +334,42 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 dialog = null
             },
             onConfirm = {
-                pendingRestoreUri?.let { viewModel.importBackup(context.contentResolver, it) }
+                pendingRestoreUri?.let { viewModel.importBackup(context, it) }
                 pendingRestoreUri = null
                 dialog = null
             }
         )
 
+        EditDialog.AI -> AiDialog(
+            current = ai,
+            onDismiss = { dialog = null },
+            onSave = { settings, key ->
+                viewModel.setAi(settings, key)
+                dialog = null
+            }
+        )
+
         null -> Unit
+    }
+
+    startDayQuestion?.let { question ->
+        AlertDialog(
+            onDismissRequest = { viewModel.answerStartDayQuestion(null) },
+            title = { Text("Keep the earlier milk?") },
+            text = {
+                Text(
+                    "Before ${formatDay(question.day)} there is unpaid milk: " +
+                        "${formatLiters(question.earlier.liters)}, ${money(question.earlier.amount)}. " +
+                        "Keep it on the bill, or mark those days as skipped?"
+                )
+            },
+            confirmButton = {
+                Button(onClick = { viewModel.answerStartDayQuestion(true) }) { Text("Keep on bill") }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { viewModel.answerStartDayQuestion(false) }) { Text("Mark as skipped") }
+            }
+        )
     }
 }
 

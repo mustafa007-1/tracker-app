@@ -7,13 +7,14 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocalDrink
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warehouse
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -25,37 +26,38 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.tracker.app.notification.AlarmScheduler
+import com.tracker.app.ui.PlanViewModel
 import com.tracker.app.ui.TrackerViewModelFactory
+import com.tracker.app.ui.assistant.AssistantScreen
+import com.tracker.app.ui.calendar.CalendarScreen
 import com.tracker.app.ui.components.LocalCurrency
 import com.tracker.app.ui.garage.GarageScreen
-import com.tracker.app.ui.garage.GarageViewModel
-import com.tracker.app.ui.home.HomeScreen
-import com.tracker.app.ui.home.HomeViewModel
 import com.tracker.app.ui.milk.MilkScreen
-import com.tracker.app.ui.milk.MilkViewModel
-import com.tracker.app.ui.rentees.RenteeViewModel
+import com.tracker.app.ui.money.MoneyScreen
+import com.tracker.app.ui.more.MoreScreen
 import com.tracker.app.ui.rentees.RenteesScreen
 import com.tracker.app.ui.settings.SettingsScreen
-import com.tracker.app.ui.settings.SettingsViewModel
 import com.tracker.app.ui.theme.TrackerTheme
+import com.tracker.app.ui.today.TodayScreen
 import kotlinx.coroutines.launch
 
-private sealed class Screen(val route: String, val label: String) {
-    object Home : Screen("home", "Home")
-    object Milk : Screen("milk", "Milk")
-    object Rentees : Screen("rentees", "Rentees")
-    object Garage : Screen("garage", "Garage")
-    object Settings : Screen("settings", "Settings")
+/** The bottom bar. Milk, rentees, garage and settings are opened from "More". */
+private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
+    TODAY("today", "Today", Icons.Filled.Home),
+    CALENDAR("calendar", "Calendar", Icons.Filled.CalendarMonth),
+    ASSISTANT("assistant", "Assistant", Icons.Filled.AutoAwesome),
+    MONEY("money", "Money", Icons.Filled.AccountBalanceWallet),
+    MORE("more", "More", Icons.Filled.Menu)
 }
 
 class MainActivity : ComponentActivity() {
@@ -90,6 +92,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             repository.runStartupMaintenance()
             AlarmScheduler.reschedule(this@MainActivity, repository.prefs)
+            (application as TrackerApplication).alarms.update()
         }
     }
 }
@@ -97,34 +100,34 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun TrackerApp(app: TrackerApplication) {
     val navController = rememberNavController()
-    val factory = remember { TrackerViewModelFactory(app.repository) }
+    val factory = remember { TrackerViewModelFactory(app) }
     val currency by app.repository.prefs.currencySymbol.collectAsState(initial = "₹")
+    val plan: PlanViewModel = viewModel(factory = factory)
 
-    val items = listOf(Screen.Home, Screen.Milk, Screen.Rentees, Screen.Garage, Screen.Settings)
+    fun openTab(route: String) = navController.navigate(route) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
 
     CompositionLocalProvider(LocalCurrency provides currency) {
         TrackerTheme {
             Scaffold(
                 bottomBar = {
                     NavigationBar {
-                        val navBackStackEntry by navController.currentBackStackEntryAsState()
-                        val currentDestination = navBackStackEntry?.destination
-
-                        items.forEach { screen ->
-                            val selected = currentDestination?.hierarchy?.any { it.route == screen.route } == true
+                        val entry by navController.currentBackStackEntryAsState()
+                        val route = entry?.destination?.route
+                        val current = Tab.entries.firstOrNull { it.route == route } ?: Tab.MORE
+                        Tab.entries.forEach { tab ->
                             NavigationBarItem(
-                                selected = selected,
+                                selected = route != null && tab == current,
                                 onClick = {
-                                    navController.navigate(screen.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
+                                    // From "Milk", a tap on More goes back to the list.
+                                    if (tab == current && route != tab.route) navController.popBackStack(tab.route, inclusive = false)
+                                    else openTab(tab.route)
                                 },
-                                icon = { Icon(iconFor(screen), contentDescription = screen.label) },
-                                label = { Text(screen.label) }
+                                icon = { Icon(tab.icon, contentDescription = null) },
+                                label = { Text(tab.label) }
                             )
                         }
                     }
@@ -132,39 +135,29 @@ private fun TrackerApp(app: TrackerApplication) {
             ) { padding ->
                 NavHost(
                     navController = navController,
-                    startDestination = Screen.Home.route,
-                    modifier = Modifier.padding(padding)
+                    startDestination = Tab.TODAY.route,
+                    modifier = Modifier
+                        .padding(padding)
+                        .consumeWindowInsets(padding)
                 ) {
-                    composable(Screen.Home.route) {
-                        val vm: HomeViewModel = viewModel(factory = factory)
-                        HomeScreen(vm)
+                    composable(Tab.TODAY.route) {
+                        TodayScreen(
+                            plan,
+                            onAsk = { openTab(Tab.ASSISTANT.route) },
+                            onMoney = { openTab(Tab.MONEY.route) },
+                            onBills = { openTab(Tab.MORE.route) }
+                        )
                     }
-                    composable(Screen.Milk.route) {
-                        val vm: MilkViewModel = viewModel(factory = factory)
-                        MilkScreen(vm)
-                    }
-                    composable(Screen.Rentees.route) {
-                        val vm: RenteeViewModel = viewModel(factory = factory)
-                        RenteesScreen(vm)
-                    }
-                    composable(Screen.Garage.route) {
-                        val vm: GarageViewModel = viewModel(factory = factory)
-                        GarageScreen(vm)
-                    }
-                    composable(Screen.Settings.route) {
-                        val vm: SettingsViewModel = viewModel(factory = factory)
-                        SettingsScreen(vm)
-                    }
+                    composable(Tab.CALENDAR.route) { CalendarScreen(plan) }
+                    composable(Tab.ASSISTANT.route) { AssistantScreen(viewModel(factory = factory)) }
+                    composable(Tab.MONEY.route) { MoneyScreen(plan) }
+                    composable(Tab.MORE.route) { MoreScreen(plan) { navController.navigate(it) { launchSingleTop = true } } }
+                    composable("milk") { MilkScreen(viewModel(factory = factory)) }
+                    composable("rentees") { RenteesScreen(viewModel(factory = factory)) }
+                    composable("garage") { GarageScreen(viewModel(factory = factory)) }
+                    composable("settings") { SettingsScreen(viewModel(factory = factory)) }
                 }
             }
         }
     }
-}
-
-private fun iconFor(screen: Screen) = when (screen) {
-    Screen.Home -> Icons.Filled.Home
-    Screen.Milk -> Icons.Filled.LocalDrink
-    Screen.Rentees -> Icons.Filled.People
-    Screen.Garage -> Icons.Filled.Warehouse
-    Screen.Settings -> Icons.Filled.Settings
 }

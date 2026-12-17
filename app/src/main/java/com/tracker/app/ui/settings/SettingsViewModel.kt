@@ -5,11 +5,15 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tracker.app.assistant.AiSettings
 import com.tracker.app.data.GarageState
 import com.tracker.app.data.MilkSettings
+import com.tracker.app.data.MilkSummary
+import com.tracker.app.data.MilkTotal
 import com.tracker.app.data.ReminderSettings
 import com.tracker.app.data.TrackerRepository
 import com.tracker.app.notification.AlarmScheduler
+import com.tracker.app.notification.ReminderAlarms
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,25 +23,46 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.security.GeneralSecurityException
 import java.time.LocalDate
 
 data class SettingsUiState(
     val milk: MilkSettings? = null,
+    val milkSummary: MilkSummary? = null,
     val reminder: ReminderSettings = ReminderSettings(),
     val garage: GarageState = GarageState(),
     val currency: String = "₹",
     val loading: Boolean = true
 )
 
-class SettingsViewModel(private val repository: TrackerRepository) : ViewModel() {
+data class StartDayQuestion(val day: LocalDate, val earlier: MilkTotal)
+
+class SettingsViewModel(private val repository: TrackerRepository, private val alarms: ReminderAlarms) : ViewModel() {
+
+    val ai: StateFlow<AiSettings> = repository.prefs.aiSettings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AiSettings())
+
+    fun setAi(settings: AiSettings, newKey: String?) {
+        viewModelScope.launch {
+            try {
+                repository.prefs.setAi(settings, newKey)
+            } catch (e: GeneralSecurityException) {
+                _message.value = "This phone could not store the key safely"
+            }
+        }
+    }
+
+    /** Also forgets the key. */
+    fun turnAiOff() = setAi(ai.value.copy(enabled = false), "")
 
     val uiState: StateFlow<SettingsUiState> = combine(
-        repository.prefs.milkSettings,
+        repository.milkSettings,
+        repository.milkSummary,
         repository.prefs.reminderSettings,
         repository.garageState,
         repository.prefs.currencySymbol
-    ) { milk, reminder, garage, currency ->
-        SettingsUiState(milk, reminder, garage, currency, loading = false)
+    ) { milk, summary, reminder, garage, currency ->
+        SettingsUiState(milk, summary, reminder, garage, currency, loading = false)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     /** One-shot message for the snackbar (backup results etc.). */
@@ -48,16 +73,31 @@ class SettingsViewModel(private val repository: TrackerRepository) : ViewModel()
         _message.value = null
     }
 
-    fun setMilkPrice(value: Double) {
-        viewModelScope.launch { repository.prefs.setMilkPricePerLiter(value) }
+    fun setMilkPrice(value: Double, alsoUnpaid: Boolean) {
+        viewModelScope.launch { repository.setMilkRate(pricePerLiter = value, alsoUnpaid = alsoUnpaid) }
     }
 
-    fun setLitersPerVisit(value: Double) {
-        viewModelScope.launch { repository.prefs.setLitersPerVisit(value) }
+    fun setLitersPerVisit(value: Double, alsoUnpaid: Boolean) {
+        viewModelScope.launch { repository.setMilkRate(litersPerVisit = value, alsoUnpaid = alsoUnpaid) }
     }
 
-    fun setMilkStartDate(day: LocalDate) {
-        viewModelScope.launch { repository.setMilkStartDate(day) }
+    /** Set while the user has to decide about unpaid milk from before the new start day. */
+    private val _startDayQuestion = MutableStateFlow<StartDayQuestion?>(null)
+    val startDayQuestion: StateFlow<StartDayQuestion?> = _startDayQuestion.asStateFlow()
+
+    fun changeMilkStartDate(day: LocalDate) {
+        viewModelScope.launch {
+            val earlier = repository.unpaidMilkBefore(day)
+            if (earlier.visits == 0) repository.setMilkStartDate(day)
+            else _startDayQuestion.value = StartDayQuestion(day, earlier)
+        }
+    }
+
+    /** [keepEarlier] = null cancels the change. */
+    fun answerStartDayQuestion(keepEarlier: Boolean?) {
+        val question = _startDayQuestion.value ?: return
+        _startDayQuestion.value = null
+        if (keepEarlier != null) viewModelScope.launch { repository.setMilkStartDate(question.day, keepEarlier) }
     }
 
     fun setGarageRent(value: Double) {
@@ -103,14 +143,17 @@ class SettingsViewModel(private val repository: TrackerRepository) : ViewModel()
         }
     }
 
-    fun importBackup(resolver: ContentResolver, uri: Uri) {
+    fun importBackup(context: Context, uri: Uri) {
+        val appContext = context.applicationContext
         viewModelScope.launch {
             _message.value = try {
                 val text = withContext(Dispatchers.IO) {
-                    resolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
+                    appContext.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() }
                         ?: error("Could not open file")
                 }
                 repository.importBackup(text)
+                AlarmScheduler.reschedule(appContext, repository.prefs) // the backup may have another time
+                alarms.update()
                 "Backup restored"
             } catch (e: Exception) {
                 "Restore failed: ${e.message}"

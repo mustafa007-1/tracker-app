@@ -2,6 +2,7 @@ package com.tracker.app.ui.milk
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.tracker.app.data.MilkCalculator
 import com.tracker.app.data.MilkSettings
 import com.tracker.app.data.MilkSummary
 import com.tracker.app.data.Payment
@@ -25,7 +26,7 @@ class MilkViewModel(private val repository: TrackerRepository) : ViewModel() {
 
     val uiState: StateFlow<MilkUiState> = combine(
         repository.milkSummary,
-        repository.prefs.milkSettings,
+        repository.milkSettings,
         repository.payments,
         repository.skippedDays,
         repository.today
@@ -34,13 +35,14 @@ class MilkViewModel(private val repository: TrackerRepository) : ViewModel() {
             summary = summary,
             settings = settings,
             payments = payments.filter { it.category == Payment.CATEGORY_MILK },
-            upcomingSkips = skipped.filter { it.isAfter(today) }.sorted(),
+            // A planned skip that is no longer a milk day (the schedule moved) changes nothing.
+            upcomingSkips = skipped.filter { it.isAfter(today) && MilkCalculator.isMilkDay(it, settings.plans) }.sorted(),
             loading = false
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MilkUiState())
 
-    fun setPricePerLiter(price: Double) {
-        viewModelScope.launch { repository.prefs.setMilkPricePerLiter(price) }
+    fun setPricePerLiter(price: Double, alsoUnpaid: Boolean) {
+        viewModelScope.launch { repository.setMilkRate(pricePerLiter = price, alsoUnpaid = alsoUnpaid) }
     }
 
     fun addSkippedDay(day: LocalDate) {

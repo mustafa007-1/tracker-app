@@ -27,24 +27,25 @@ object AlarmScheduler {
     }
 
     fun schedule(context: Context, hour: Int, minute: Int) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pendingIntent = alarmIntent(context)
-
         var triggerTime = LocalDateTime.of(LocalDate.now(), LocalTime.of(hour, minute))
         if (!triggerTime.isAfter(LocalDateTime.now())) {
             triggerTime = triggerTime.plusDays(1)
         }
-        val triggerMillis = triggerTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        setAlarm(context, triggerTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), alarmIntent(context))
+    }
 
+    /** Rings at the exact minute if the phone allows it, otherwise a little later. */
+    fun setAlarm(context: Context, millis: Long, intent: PendingIntent) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pendingIntent)
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, intent)
             } else {
-                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pendingIntent)
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, intent)
             }
         } catch (e: SecurityException) {
             // Fall back to an inexact alarm if exact-alarm permission was revoked.
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pendingIntent)
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, intent)
         }
     }
 

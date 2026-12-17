@@ -26,6 +26,13 @@ interface RenteeDao {
     @Update
     suspend fun update(rentee: Rentee)
 
+    @Query("SELECT * FROM rentees WHERE id = :id")
+    suspend fun get(id: Long): Rentee?
+
+    /** Changes only what the edit dialog shows, so a payment or a new month in between isn't lost. */
+    @Query("UPDATE rentees SET name = :name, monthlyRent = :monthlyRent, pendingPrevious = :pendingPrevious WHERE id = :id")
+    suspend fun updateDetails(id: Long, name: String, monthlyRent: Double, pendingPrevious: Double)
+
     @Delete
     suspend fun delete(rentee: Rentee)
 

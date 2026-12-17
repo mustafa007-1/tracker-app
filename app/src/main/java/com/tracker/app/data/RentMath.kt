@@ -1,5 +1,6 @@
 package com.tracker.app.data
 
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
@@ -23,6 +24,10 @@ object RentMath {
         val lastMonthDue = if (lastMonthPaid) 0.0 else monthlyRent
         return pendingPrevious + lastMonthDue + (monthsPassed - 1) * monthlyRent
     }
+
+    /** Sum of the [payments] received in [month], whichever month they were for. */
+    fun collectedIn(month: YearMonth, payments: List<Payment>): Double =
+        payments.filter { YearMonth.from(LocalDate.ofEpochDay(it.paidOnEpochDay)) == month }.sumOf { it.amount }
 
     fun parseYearMonth(value: String): YearMonth? =
         try {

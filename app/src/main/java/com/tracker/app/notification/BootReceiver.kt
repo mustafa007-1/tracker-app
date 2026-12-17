@@ -3,7 +3,7 @@ package com.tracker.app.notification
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.tracker.app.data.PreferencesManager
+import com.tracker.app.TrackerApplication
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -25,7 +25,9 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 NotificationHelper.createChannel(context)
-                AlarmScheduler.reschedule(context, PreferencesManager(context))
+                val app = context.applicationContext as TrackerApplication
+                AlarmScheduler.reschedule(context, app.repository.prefs)
+                app.alarms.update()
             } finally {
                 pendingResult.finish()
             }

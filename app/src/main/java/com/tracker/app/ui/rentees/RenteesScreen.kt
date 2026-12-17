@@ -42,6 +42,7 @@ import com.tracker.app.ui.components.StatusPill
 import com.tracker.app.ui.components.SummaryStatCard
 import com.tracker.app.ui.components.UnpaidRed
 import com.tracker.app.ui.components.money
+import com.tracker.app.ui.components.readable
 
 @Composable
 fun RenteesScreen(viewModel: RenteeViewModel) {
@@ -53,7 +54,7 @@ fun RenteesScreen(viewModel: RenteeViewModel) {
     var clearingRentee by remember { mutableStateOf<Rentee?>(null) }
 
     val totalPending = rentees.sumOf { it.totalPending }
-    val collectedThisMonth = rentees.filter { it.currentMonthPaid }.sumOf { it.monthlyRent }
+    val collectedThisMonth by viewModel.collectedThisMonth.collectAsState()
 
     Scaffold(
         floatingActionButton = {
@@ -92,7 +93,7 @@ fun RenteesScreen(viewModel: RenteeViewModel) {
                 items(rentees, key = { "rentee-${it.id}" }) { rentee ->
                     RenteeCard(
                         rentee = rentee,
-                        onTogglePaid = { viewModel.togglePaid(rentee) },
+                        onTogglePaid = { viewModel.setPaid(rentee, !rentee.currentMonthPaid) },
                         onClearDues = { clearingRentee = rentee },
                         onEdit = { editingRentee = rentee },
                         onDelete = { deletingRentee = rentee }
@@ -125,9 +126,7 @@ fun RenteesScreen(viewModel: RenteeViewModel) {
             existing = rentee,
             onDismiss = { editingRentee = null },
             onSave = { name, rent, pending ->
-                viewModel.updateRentee(
-                    rentee.copy(name = name, monthlyRent = rent, pendingPrevious = pending)
-                )
+                viewModel.updateRentee(rentee.id, name, rent, pending)
                 editingRentee = null
             }
         )
@@ -207,7 +206,7 @@ private fun RenteeCard(
             Text(
                 "Total pending: ${money(rentee.totalPending)}",
                 fontWeight = FontWeight.Bold,
-                color = if (rentee.totalPending > 0) UnpaidRed else PaidGreen
+                color = readable(if (rentee.totalPending > 0) UnpaidRed else PaidGreen)
             )
             Row(
                 modifier = Modifier
