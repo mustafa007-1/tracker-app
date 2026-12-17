@@ -1,0 +1,29 @@
+ON ANDROID 8: 41 s > Task :app:createDebugAndroidTestApkListingFileRedirect UP-TO-DATE
+[EmulatorConsole]: Failed to start Emulator console for 5554
+
+> Task :app:connectedDebugAndroidTest
+Starting 39 tests on emulator-5554 - 8.0.0
+
+emulator-5554 - 8.0.0 Tests 11/39 completed. (0 skipped) (0 failed)
+Finished 39 tests on emulator-5554 - 8.0.0
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1797525152305.json
+
+BUILD SUCCESSFUL in 40s
+71 actionable tasks: 2 executed, 69 up-to-date
+
+sdk 26
+
+Performing Streamed Install
+Success
+ 
+PASS start
+PASS expense
+PASS reminder
+PASS money
+PASS calendar
+rang after 114 s
+PASS reminder rings
+PASS data after restart
+PASS settings
+crashes: none
+RESULT 8 passed, 0 failed
