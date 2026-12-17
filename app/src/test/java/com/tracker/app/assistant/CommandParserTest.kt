@@ -146,7 +146,8 @@ class CommandParserTest {
         val words = listOf("remind", "kal", "5", "baje", "12:60", "99/99", "every", "rs", "1,2,3", "for", "31", "feb", "0", "am", "paune", "har", "month",
             "spent", "999999999999999999999", "in", "to", "-", "😀", "اردو", "13 pm", "the", "0th", "doodh", "nahi", "next", "?", "half an", "00:00")
         val random = java.util.Random(1)
-        repeat(10_000) {
+        val sentences = if (System.getProperty("java.vm.name") == "Dalvik") 500 else 10_000 // a phone is much slower
+        repeat(sentences) {
             val text = (0..random.nextInt(7)).joinToString(" ") { words[random.nextInt(words.size)] }
             val command = try {
                 parse(text)
