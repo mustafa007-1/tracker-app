@@ -17,14 +17,15 @@ class MilkAlarmReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                // Tomorrow's reminder first, so a problem with today's can't end the chain.
+                AlarmScheduler.reschedule(context, repository.prefs)
                 val reminder = repository.prefs.reminderSettings.first()
                 val summary = repository.milkSummary.first()
-                if (reminder.enabled && (summary.todayIsMilkDay || !reminder.milkDaysOnly)) {
+                val milkToday = summary.todayIsMilkDay && !summary.todayIsSkipped
+                if (reminder.enabled && (milkToday || !reminder.milkDaysOnly)) {
                     NotificationHelper.createChannel(context)
-                    NotificationHelper.showMilkReminder(context, summary.todayIsMilkDay)
+                    NotificationHelper.showMilkReminder(context, summary)
                 }
-                // Reschedule for tomorrow at the saved time so this keeps repeating.
-                AlarmScheduler.reschedule(context, repository.prefs)
             } finally {
                 pendingResult.finish()
             }

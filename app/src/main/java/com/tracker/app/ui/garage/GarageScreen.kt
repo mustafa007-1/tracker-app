@@ -89,7 +89,7 @@ fun GarageScreen(viewModel: GarageViewModel) {
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                     Button(
-                        onClick = { viewModel.togglePaid() },
+                        onClick = { viewModel.setPaid(!garage.paid) },
                         modifier = Modifier.height(52.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White)
                     ) {
@@ -148,8 +148,8 @@ fun GarageScreen(viewModel: GarageViewModel) {
             label = "Rent per month",
             initial = garage.rent,
             onDismiss = { showRentEdit = false },
-            onConfirm = {
-                viewModel.setRent(it)
+            onConfirm = { value, _ ->
+                viewModel.setRent(value)
                 showRentEdit = false
             }
         )
@@ -161,8 +161,8 @@ fun GarageScreen(viewModel: GarageViewModel) {
             label = "Amount",
             initial = garage.pendingPrevious,
             onDismiss = { showPendingEdit = false },
-            onConfirm = {
-                viewModel.setPendingPrevious(it)
+            onConfirm = { value, _ ->
+                viewModel.setPendingPrevious(value)
                 showPendingEdit = false
             }
         )

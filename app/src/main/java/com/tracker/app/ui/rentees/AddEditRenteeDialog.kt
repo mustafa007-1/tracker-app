@@ -19,8 +19,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.tracker.app.data.Rentee
+import com.tracker.app.data.parseAmount
+import com.tracker.app.data.plainNumber
 import com.tracker.app.ui.components.LocalCurrency
-import com.tracker.app.ui.components.plainNumber
 
 @Composable
 fun AddEditRenteeDialog(
@@ -33,10 +34,10 @@ fun AddEditRenteeDialog(
     var rent by remember { mutableStateOf(existing?.monthlyRent?.let(::plainNumber) ?: "") }
     var pending by remember { mutableStateOf(existing?.pendingPrevious?.let(::plainNumber) ?: "0") }
 
-    val rentValue = rent.trim().toDoubleOrNull()
-    val pendingValue = if (pending.isBlank()) 0.0 else pending.trim().toDoubleOrNull()
-    val rentValid = rentValue != null && rentValue >= 0
-    val pendingValid = pendingValue != null && pendingValue >= 0
+    val rentValue = parseAmount(rent)
+    val pendingValue = if (pending.isBlank()) 0.0 else parseAmount(pending)
+    val rentValid = rentValue != null
+    val pendingValid = pendingValue != null
     val canSave = name.isNotBlank() && rentValid && pendingValid
 
     AlertDialog(
@@ -49,7 +50,7 @@ fun AddEditRenteeDialog(
                     onValueChange = { name = it },
                     label = { Text("Name") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                    keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Words)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(

@@ -10,32 +10,27 @@ class MilkCalculatorTest {
 
     private val anchor = LocalDate.of(2026, 10, 1)
 
+    private val plans = listOf(MilkPlan(anchor.toEpochDay(), anchor.toEpochDay(), pricePerLiter = 60.0, litersPerVisit = 2.0))
+
     private fun summarize(
         today: LocalDate,
         paidThrough: LocalDate = anchor.minusDays(1),
         skipped: Set<LocalDate> = emptySet()
-    ) = MilkCalculator.summarize(
-        today = today,
-        anchorDay = anchor,
-        paidThroughDay = paidThrough,
-        skippedDays = skipped,
-        pricePerLiter = 60.0,
-        litersPerVisit = 2.0
-    )
+    ) = MilkCalculator.summarize(today, plans, paidThrough, skipped)
 
     @Test
     fun milkDaysAreEveryOtherDayFromAnchor() {
-        assertTrue(MilkCalculator.isMilkDay(anchor, anchor))
-        assertFalse(MilkCalculator.isMilkDay(anchor.plusDays(1), anchor))
-        assertTrue(MilkCalculator.isMilkDay(anchor.plusDays(2), anchor))
-        assertFalse(MilkCalculator.isMilkDay(anchor.minusDays(2), anchor))
+        assertTrue(MilkCalculator.isMilkDay(anchor, plans))
+        assertFalse(MilkCalculator.isMilkDay(anchor.plusDays(1), plans))
+        assertTrue(MilkCalculator.isMilkDay(anchor.plusDays(2), plans))
+        assertFalse(MilkCalculator.isMilkDay(anchor.minusDays(2), plans))
     }
 
     @Test
     fun nextMilkDay() {
-        assertEquals(anchor.plusDays(2), MilkCalculator.nextMilkDayAfter(anchor, anchor))
-        assertEquals(anchor.plusDays(2), MilkCalculator.nextMilkDayAfter(anchor.plusDays(1), anchor))
-        assertEquals(anchor, MilkCalculator.nextMilkDayAfter(anchor.minusDays(5), anchor))
+        assertEquals(anchor.plusDays(2), MilkCalculator.nextMilkDayAfter(anchor, plans))
+        assertEquals(anchor.plusDays(2), MilkCalculator.nextMilkDayAfter(anchor.plusDays(1), plans))
+        assertEquals(anchor, MilkCalculator.nextMilkDayAfter(anchor.minusDays(5), plans))
     }
 
     @Test

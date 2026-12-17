@@ -38,8 +38,8 @@ class GarageViewModel(private val repository: TrackerRepository) : ViewModel() {
         viewModelScope.launch { repository.prefs.setGaragePendingPrevious(value) }
     }
 
-    fun togglePaid() {
-        viewModelScope.launch { repository.toggleGaragePaid() }
+    fun setPaid(paid: Boolean) {
+        viewModelScope.launch { repository.setGaragePaid(paid) }
     }
 
     fun clearDues() {

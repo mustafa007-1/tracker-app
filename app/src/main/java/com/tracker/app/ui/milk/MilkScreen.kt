@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tracker.app.data.MilkCalculator
+import com.tracker.app.data.MilkSummary
 import com.tracker.app.ui.components.ConfirmDialog
 import com.tracker.app.ui.components.NumberInputDialog
 import com.tracker.app.ui.components.PaidGreen
@@ -69,7 +70,7 @@ fun MilkScreen(viewModel: MilkViewModel) {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { showDatePicker = true },
-                icon = { Icon(Icons.Filled.EventBusy, contentDescription = null) },
+                icon = { Icon(Icons.Filled.EventBusy, contentDescription = "Add skipped day") }, // the text is not read out
                 text = { Text("Add skipped day") }
             )
         }
@@ -124,7 +125,7 @@ fun MilkScreen(viewModel: MilkViewModel) {
                         onClick = { showPriceEdit = true },
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Price: ${money(settings?.pricePerLiter ?: 0.0)}/L")
+                        Text("Price: ${money(settings?.plan?.pricePerLiter ?: 0.0)}/L")
                     }
                 }
             }
@@ -132,8 +133,8 @@ fun MilkScreen(viewModel: MilkViewModel) {
             if (summary != null) {
                 item {
                     Text(
-                        "Agla milk day: ${formatDay(summary.nextMilkDay)} · " +
-                            "${formatLiters(settings?.litersPerVisit ?: 0.0)} har visit",
+                        "Agla milk day: ${summary.nextMilkDay?.let(::formatDay) ?: "-"} · " +
+                            "${formatLiters(settings?.plan?.litersPerVisit ?: 0.0)} har visit",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -182,14 +183,13 @@ fun MilkScreen(viewModel: MilkViewModel) {
     }
 
     if (showDatePicker) {
-        val anchor = settings?.anchorDay
         val datePickerState = rememberDatePickerState(
             selectableDates = object : SelectableDates {
-                // Only real milk days can be skipped; future days are fine (planned skips).
+                // Only unpaid milk days can be skipped; future days are fine (planned skips).
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    if (anchor == null) return true
+                    if (settings == null) return false
                     val day = Instant.ofEpochMilli(utcTimeMillis).atZone(ZoneOffset.UTC).toLocalDate()
-                    return MilkCalculator.isMilkDay(day, anchor)
+                    return day.isAfter(settings.paidThroughDay) && MilkCalculator.isMilkDay(day, settings.plans)
                 }
             }
         )
@@ -221,10 +221,11 @@ fun MilkScreen(viewModel: MilkViewModel) {
         NumberInputDialog(
             title = "Price per liter",
             label = "Price per liter",
-            initial = settings?.pricePerLiter ?: 0.0,
+            initial = settings?.plan?.pricePerLiter ?: 0.0,
+            option = alsoUnpaidOption(summary),
             onDismiss = { showPriceEdit = false },
-            onConfirm = {
-                viewModel.setPricePerLiter(it)
+            onConfirm = { value, alsoUnpaid ->
+                viewModel.setPricePerLiter(value, alsoUnpaid)
                 showPriceEdit = false
             }
         )
@@ -256,6 +257,11 @@ fun MilkScreen(viewModel: MilkViewModel) {
             }
         )
     }
+}
+
+/** Question in the price and liters dialogs. Null when there is no unpaid milk to change. */
+fun alsoUnpaidOption(summary: MilkSummary?): String? = summary?.takeIf { it.unpaidLiters > 0 }?.let {
+    "Also change the unpaid ${formatLiters(it.unpaidLiters)} since ${formatShortDay(it.unpaidSince)}"
 }
 
 @Composable

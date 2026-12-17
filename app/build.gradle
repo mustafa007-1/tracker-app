@@ -19,8 +19,9 @@ android {
         applicationId "com.tracker.app"
         minSdk 26
         targetSdk 34
-        versionCode 2
-        versionName "1.1"
+        versionCode 3
+        versionName "2.0"
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
     signingConfigs {
@@ -56,6 +57,13 @@ android {
     composeOptions {
         kotlinCompilerExtensionVersion '1.5.14'
     }
+    testOptions {
+        unitTests.includeAndroidResources = true // Robolectric
+    }
+    sourceSets {
+        // The assistant's tests also run on a phone: Android has its own regex engine.
+        androidTest.java.srcDirs += 'src/test/java/com/tracker/app/assistant'
+    }
     packaging {
         resources {
             excludes += ['/META-INF/{AL2.0,LGPL2.1}']
@@ -84,4 +92,10 @@ dependencies {
     debugImplementation 'androidx.compose.ui:ui-tooling'
 
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303' // the real one, Android's is empty in unit tests
+    testImplementation 'org.robolectric:robolectric:4.13'
+    testImplementation 'androidx.test:core-ktx:1.6.1'
+
+    androidTestImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
 }
