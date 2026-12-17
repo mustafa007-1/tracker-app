@@ -18,7 +18,7 @@ jobs:
       - name: Build and test
         id: build
         run: |
-          mkdir -p /tmp/out; chmod +x gradlew
+          set +e; mkdir -p /tmp/out; chmod +x gradlew
           ./gradlew testDebugUnitTest assembleDebug assembleRelease --continue --console=plain > /tmp/out/build.txt 2>&1; echo "exit=$?" | tee /tmp/out/exit.txt
           python3 - <<'P' > /tmp/out/tests.txt
           import glob, xml.etree.ElementTree as E

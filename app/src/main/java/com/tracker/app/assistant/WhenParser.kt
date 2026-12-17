@@ -131,22 +131,22 @@ object WhenParser {
             val start = clock(range[1], range[2], range[3].ifEmpty { half }, null)
             if (start != null && end != null) {
                 minute = if (start > end && start >= 12 * 60) start - 12 * 60 else start // "11 to 1pm"
-                duration = (end - minute!!).coerceAtLeast(0)
+                duration = (end - minute).coerceAtLeast(0)
             }
         }
         if (minute == null) {
             val t = takeTime(text, tonight)
             if (t != null) {
                 minute = t.minute
-                if (t.guessed && minute!! < 12 * 60 && (date == null || date == today) && repeat == Repeat.NONE &&
-                    minute!! <= now.hour * 60 + now.minute
-                ) minute = minute!! + 12 * 60 // "at 8" said at 10 in the morning means tonight
+                if (t.guessed && minute < 12 * 60 && (date == null || date == today) && repeat == Repeat.NONE &&
+                    minute <= now.hour * 60 + now.minute
+                ) minute = minute + 12 * 60 // "at 8" said at 10 in the morning means tonight
                 if (t.nextDay) date = (date ?: today).plusDays(1)
             } else if (tonight) minute = 20 * 60
         }
 
         if (minute != null && date == null && !past) {
-            val later = minute!! > now.hour * 60 + now.minute
+            val later = minute > now.hour * 60 + now.minute
             date = if (later) today else today.plusDays(1)
         }
         if (date == null && repeat != Repeat.NONE) date = today

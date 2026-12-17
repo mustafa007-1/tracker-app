@@ -15,6 +15,7 @@ import com.tracker.app.data.formatMoney
 import com.tracker.app.data.plainNumber
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
@@ -50,7 +51,7 @@ fun dayName(day: LocalDate, today: LocalDate): String = when (ChronoUnit.DAYS.be
 }
 
 fun clockText(minuteOfDay: Int): String =
-    LocalDate.EPOCH.atStartOfDay().plusMinutes(minuteOfDay.toLong()).format(clockFormat)
+    LocalTime.MIDNIGHT.plusMinutes(minuteOfDay.toLong()).format(clockFormat)
 
 fun timeText(item: AgendaItem): String = when {
     item.minuteOfDay == null -> "All day"
