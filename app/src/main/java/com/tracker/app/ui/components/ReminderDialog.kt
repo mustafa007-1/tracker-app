@@ -66,7 +66,7 @@ fun ReminderDialog(
                     value = title,
                     onValueChange = { if (it.length <= 120) title = it },
                     label = { Text("What?") },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

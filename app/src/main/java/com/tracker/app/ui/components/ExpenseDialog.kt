@@ -73,7 +73,7 @@ fun ExpenseDialog(
                     },
                     label = { Text("For what?") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedButton(onClick = { pickDay = true }, modifier = Modifier.fillMaxWidth()) { Text(formatDay(day)) }

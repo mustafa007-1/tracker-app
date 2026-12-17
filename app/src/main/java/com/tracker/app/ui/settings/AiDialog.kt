@@ -63,6 +63,7 @@ fun AiDialog(current: AiSettings, onDismiss: () -> Unit, onSave: (AiSettings, ne
                     onValueChange = { model = it },
                     label = { Text("Model") },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(autoCorrect = false),
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (provider == AiProvider.CUSTOM) {

@@ -148,7 +148,8 @@ fun AssistantScreen(viewModel: AssistantViewModel) {
                 placeholder = { Text("Type here") },
                 maxLines = 4,
                 shape = RoundedCornerShape(28.dp),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+                // An English keyboard turns "shaam 5 baje dawai" into "Shawn 5 bake Dawson".
+                keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { send(input) }),
                 modifier = Modifier.weight(1f)
             )

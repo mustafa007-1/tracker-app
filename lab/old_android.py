@@ -14,6 +14,8 @@ def nodes():
         r = []
         for n in root.iter("node"):
             b = list(map(int, re.findall(r"-?\d+", n.get("bounds")))); r.append((n.get("text") or "", n.get("content-desc") or "", n.get("class"), b))
+        hang = next((b for t, _, _, b in r if t == 'Wait'), None)
+        if hang and any("responding" in n[0] for n in r): print('hang dialog closed'); sh(f"input tap {(hang[0]+hang[2])//2} {(hang[1]+hang[3])//2}"); time.sleep(3); continue
         if r: return r
     return []
 def find(t, exact=True, last=False):
@@ -61,15 +63,15 @@ say("sdk", sh("getprop ro.build.version.sdk"))
 def start(): r = adb("install", "-r", "-g", "app/build/outputs/apk/debug/app-debug.apk"); say(r.stdout.decode()[-200:], r.stderr.decode()[-300:]); launch(); wait("Plan", s=60); shot("a8_today")
 step("start", start)
 step("expense", lambda: ask("petrol 1200", save=True, name="a8_expense"))
-step("reminder", lambda: ask("kal shaam 5 baje dawai yaad dilana", save=True, name="a8_urdu"))
-step("money", lambda: (tap("Money"), wait("Transport"), shot("a8_money")))
+step("reminder", lambda: ask("kal shaam 5 baje dawai yaad dilana", save=True, name="a8_urdu") or wait("Dawai"))
+step("money", lambda: (tap("Money", last=True), wait("Transport"), shot("a8_money")))
 step("calendar", lambda: (tap("Calendar"), wait("Add reminder"), shot("a8_calendar")))
 def ring():
     ask("remind me in 2 minutes to drink water", save=True); sh("input keyevent 3"); t = time.time(); seen = False
     while time.time() - t < 200 and not seen: time.sleep(3); seen = "Drink water" in sh("dumpsys notification --noredact")
     say("rang after", round(time.time() - t), "s"); assert seen, "no notification"
 step("reminder rings", ring)
-def restart(): sh("am force-stop com.tracker.app"); launch(); tap("Money"); wait("Transport")
+def restart(): sh("am force-stop com.tracker.app"); launch(); tap("Money", last=True); wait("Transport")
 step("data after restart", restart)
 step("settings", lambda: (tap("More"), tap("Settings"), time.sleep(1), shot("a8_settings")))
 c = crash(); say("crashes:", c[-2500:] if "com.tracker.app" in c else "none"); say(f"RESULT {ok} passed, {bad} failed")

@@ -50,7 +50,7 @@ fun AddEditRenteeDialog(
                     onValueChange = { name = it },
                     label = { Text("Name") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words)
+                    keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Words)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(

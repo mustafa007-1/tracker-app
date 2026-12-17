@@ -14,6 +14,8 @@ def nodes():
         r = []
         for n in root.iter("node"):
             b = list(map(int, re.findall(r"-?\d+", n.get("bounds")))); r.append((n.get("text") or "", n.get("content-desc") or "", n.get("class"), b))
+        hang = next((b for t, _, _, b in r if t == 'Wait'), None)
+        if hang and any("responding" in n[0] for n in r): print('hang dialog closed'); sh(f"input tap {(hang[0]+hang[2])//2} {(hang[1]+hang[3])//2}"); time.sleep(3); continue
         if r: return r
     return []
 def find(t, exact=True, last=False):
@@ -56,7 +58,7 @@ def ask(t, save=False, name=None):
         if name: shot(name + "_saved")
 
 t0 = time.time(); r = subprocess.run("./gradlew connectedDebugAndroidTest --console=plain 2>&1 | tail -40", shell=True, capture_output=True, text=True); say("ON ANDROID:", round(time.time() - t0), "s", r.stdout[-700:]); sh("true"); subprocess.run("cat app/build/outputs/androidTest-results/connected/debug/*.xml app/build/outputs/androidTest-results/connected/*.xml > $OUT/device_tests.txt 2>/dev/null", shell=True)
-sh("settings put global window_animation_scale 0"); sh("settings put system time_12_24 12"); sh("cmd locale set-app-locales com.tracker.app --locales en-US")
+sh("settings put global window_animation_scale 0"); sh("settings put global hide_error_dialogs 1"); sh("settings put system time_12_24 12"); sh("cmd locale set-app-locales com.tracker.app --locales en-US")
 def old():
     r = adb("install", "-r", "-g", os.environ["OLD"]); say(r.stdout.decode()[-200:]); launch(); wait("Quick Summary", s=40)
     tap("Rentees"); tap("Add rentee"); field(0); typ("Ahmed"); field(1); typ("20000"); hide(); tap("Save"); wait("Ahmed")
@@ -73,14 +75,14 @@ def seed():
     for t in ["petrol 1200", "spent 450 on lunch yesterday", "bijli ka bill 4200 diya", "grocery 3200", "mobile recharge 500", "uber 380",
               "quiz on monday at 11am", "gym every day at 7pm", "pay fees on 22 december", "project meeting tomorrow from 3 to 4pm"]: ask(t, save=True)
 step("ten sentences are understood and saved", seed)
-def urdu(): ask("kal shaam 5 baje dawai yaad dilana", save=True, name="urdu")
+def urdu(): ask("kal shaam 5 baje dawai yaad dilana", save=True, name="urdu"); wait("Dawai")
 step("Roman Urdu reminder", urdu)
 step("expense with screenshots", lambda: ask("kal 1500 ka petrol dalwaya", save=True, name="expense"))
 step("clash", lambda: (ask("call Ali tomorrow at 3:30pm", name="clash"), wait("Careful", exact=False), tap("Cancel", last=True)))
 step("week", lambda: (ask("What's on this week?", name="week"), wait("Project meeting", exact=False)))
 step("spending", lambda: (ask("How much did I spend this month?", name="spending"), wait("Rs 11,430", exact=False)))
-step("free", lambda: (ask("Am I free tomorrow?", name="free"), wait("Also planned", exact=False)))
-def money(): tap("Money"); wait("Transport"); shot("money"); tap("Set a monthly budget"); replace_text("30000"); hide(); tap("Save"); wait("Monthly budget: Rs 30,000"); shot("money_budget"); sh("input swipe 500 1700 500 600 300"); time.sleep(1); shot("money_list")
+step("free", lambda: (ask("Am I free tomorrow?", name="free"), wait("5:00 PM Dawai", exact=False)))
+def money(): tap("Money", last=True); wait("Transport"); shot("money"); tap("Set a monthly budget"); replace_text("30000"); hide(); tap("Save"); wait("Monthly budget: Rs 30,000"); shot("money_budget"); sh("input swipe 500 1700 500 600 300"); time.sleep(1); shot("money_list")
 step("money", money)
 step("today", lambda: (tap("Today"), wait("Plan"), shot("today"), sh("input swipe 500 1700 500 600 300"), time.sleep(1), shot("today_more")))
 step("calendar", lambda: (tap("Calendar"), time.sleep(1), shot("calendar"), tap("Add reminder"), wait("New reminder"), shot("dialog"), tap("Cancel")))
@@ -95,7 +97,7 @@ def ring():
 step("reminder rings, and Done works", ring)
 def restart(): sh("am force-stop com.tracker.app"); launch(); wait("Plan"); tap("More"); wait("Rs 20,000", exact=False)
 step("data is there after a restart", restart)
-def dark(): sh("cmd uimode night yes"); time.sleep(3); launch(); tap("Today"); shot("dark_today"); tap("Money"); shot("dark_money"); tap("Assistant"); time.sleep(1); shot("dark_assistant"); sh("cmd uimode night no"); time.sleep(2)
+def dark(): sh("cmd uimode night yes"); time.sleep(3); launch(); tap("Today"); shot("dark_today"); tap("Money", last=True); shot("dark_money"); tap("Assistant"); time.sleep(1); shot("dark_assistant"); sh("cmd uimode night no"); time.sleep(2)
 step("dark mode", dark)
 def rotate(): launch(); tap("Calendar"); sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); shot("landscape"); sh("settings put system user_rotation 0"); time.sleep(2); wait("Add reminder")
 step("landscape", rotate)
