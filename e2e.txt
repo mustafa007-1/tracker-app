@@ -1,0 +1,45 @@
+ON ANDROID: 126 s DexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+[EmulatorConsole]: Failed to start Emulator console for 5554
+
+> Task :app:connectedDebugAndroidTest
+Starting 39 tests on emulator-5554 - 14
+
+emulator-5554 - 14 Tests 11/39 completed. (0 skipped) (0 failed)
+emulator-5554 - 14 Tests 39/39 completed. (0 skipped) (0 failed)
+Finished 39 tests on emulator-5554 - 14
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__reactivecircus_android-emulator-runner-1797525406782.json
+
+BUILD SUCCESSFUL in 2m 5s
+71 actionable tasks: 30 executed, 41 up-to-date
+
+Performing Streamed Install
+Success
+
+['Milk Tracker', 'This month', '2 L', "This month's bill", '₹400', 'Total unpaid (carry-forward included)', '₹400', '2 L since 17 Dec 2026', 'Mark as Paid', 'Price: ₹200/L', 'Agla milk day: 19 Dec 2026, Sat · 2 L har visit', 'Skipped days (unpaid period)', 'Koi skipped day nahi hai.', 'Home']
+PASS old version 1.1 runs and gets data
+Performing Streamed Install
+Success
+ 
+PASS upgrade to 2.0 keeps rentee and milk bill
+PASS currency
+PASS ten sentences are understood and saved
+PASS Roman Urdu reminder
+PASS expense with screenshots
+PASS clash
+PASS week
+PASS spending
+PASS free
+PASS money
+PASS today
+PASS calendar
+rang after 64 s
+PASS reminder rings, and Done works
+PASS data is there after a restart
+PASS dark mode
+PASS landscape
+PASS AI dialog
+crashes: none
+RESULT 18 passed, 0 failed

@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="com.tracker.app.assistant.AnswersTest" tests="39" failures="0" errors="0" skipped="0" time="90.454" timestamp="2026-12-17T16:38:50" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="spendingWithCategoriesAndForecast" classname="com.tracker.app.assistant.AnswersTest" time="0.02" />
+  <testcase name="rentAndMilk" classname="com.tracker.app.assistant.AnswersTest" time="0.129" />
+  <testcase name="budget" classname="com.tracker.app.assistant.AnswersTest" time="0.009" />
+  <testcase name="aTimeInThePastIsMentioned" classname="com.tracker.app.assistant.AnswersTest" time="0.131" />
+  <testcase name="freeTimeSkipsThePastAndTheEvents" classname="com.tracker.app.assistant.AnswersTest" time="0.187" />
+  <testcase name="todaysPlanInOrderWithWhatIsOverdue" classname="com.tracker.app.assistant.AnswersTest" time="0.133" />
+  <testcase name="aClashIsMentionedBeforeSaving" classname="com.tracker.app.assistant.AnswersTest" time="0.667" />
+  <testcase name="aReminderMayContainAnAmount" classname="com.tracker.app.assistant.CommandParserTest" time="0.263" />
+  <testcase name="questionsAboutMoney" classname="com.tracker.app.assistant.CommandParserTest" time="0.529" />
+  <testcase name="expenses" classname="com.tracker.app.assistant.CommandParserTest" time="1.337" />
+  <testcase name="milkAndRent" classname="com.tracker.app.assistant.CommandParserTest" time="0.356" />
+  <testcase name="noSentenceCrashesTheParser" classname="com.tracker.app.assistant.CommandParserTest" time="79.267" />
+  <testcase name="questionsAboutThePlan" classname="com.tracker.app.assistant.CommandParserTest" time="0.357" />
+  <testcase name="deletingIsLeftToTheCalendar" classname="com.tracker.app.assistant.CommandParserTest" time="0.011" />
+  <testcase name="somethingStillToPayIsAReminder" classname="com.tracker.app.assistant.CommandParserTest" time="0.526" />
+  <testcase name="remindersInRomanUrdu" classname="com.tracker.app.assistant.CommandParserTest" time="0.212" />
+  <testcase name="anExpenseIsNeverInTheFuture" classname="com.tracker.app.assistant.CommandParserTest" time="0.079" />
+  <testcase name="otherTextIsNotGuessed" classname="com.tracker.app.assistant.CommandParserTest" time="0.51" />
+  <testcase name="aQuestionNeverBecomesAReminder" classname="com.tracker.app.assistant.CommandParserTest" time="0.176" />
+  <testcase name="expensesInRomanUrdu" classname="com.tracker.app.assistant.CommandParserTest" time="0.206" />
+  <testcase name="receivedMoneyIsNotAnExpense" classname="com.tracker.app.assistant.CommandParserTest" time="0.098" />
+  <testcase name="remindersInEnglish" classname="com.tracker.app.assistant.CommandParserTest" time="0.561" />
+  <testcase name="theModelGetsNoNamesOfRenteesAndNoSingleExpenses" classname="com.tracker.app.assistant.OnlineAiTest" time="0.001" />
+  <testcase name="readsProposals" classname="com.tracker.app.assistant.OnlineAiTest" time="0.008" />
+  <testcase name="theKeyIsNeverSentUnencrypted" classname="com.tracker.app.assistant.OnlineAiTest" time="0.001" />
+  <testcase name="dropsProposalsThatMakeNoSense" classname="com.tracker.app.assistant.OnlineAiTest" time="0.0" />
+  <testcase name="sendsTheKeyAndReadsTheAnswer" classname="com.tracker.app.assistant.OnlineAiTest" time="0.028" />
+  <testcase name="problemsGetAClearMessage" classname="com.tracker.app.assistant.OnlineAiTest" time="0.003" />
+  <testcase name="plainTextIsStillAnAnswer" classname="com.tracker.app.assistant.OnlineAiTest" time="0.006" />
+  <testcase name="romanUrduDates" classname="com.tracker.app.assistant.WhenParserTest" time="0.353" />
+  <testcase name="romanUrduTimes" classname="com.tracker.app.assistant.WhenParserTest" time="0.33" />
+  <testcase name="durations" classname="com.tracker.app.assistant.WhenParserTest" time="0.154" />
+  <testcase name="kalIsYesterdayForMoney" classname="com.tracker.app.assistant.WhenParserTest" time="0.307" />
+  <testcase name="impossibleValuesAreIgnored" classname="com.tracker.app.assistant.WhenParserTest" time="0.277" />
+  <testcase name="englishDates" classname="com.tracker.app.assistant.WhenParserTest" time="1.003" />
+  <testcase name="englishTimes" classname="com.tracker.app.assistant.WhenParserTest" time="0.835" />
+  <testcase name="leapDay" classname="com.tracker.app.assistant.WhenParserTest" time="0.107" />
+  <testcase name="shortDelays" classname="com.tracker.app.assistant.WhenParserTest" time="0.026" />
+  <testcase name="repeats" classname="com.tracker.app.assistant.WhenParserTest" time="0.354" />
+</testsuite>
