@@ -64,7 +64,7 @@ class CommandParserTest {
 
     @Test
     fun expensesInRomanUrdu() {
-        expense("kal 1500 ka petrol dalwaya", 1500.0, ExpenseCategory.TRANSPORT, "Petrol dalwaya", today.minusDays(1))
+        expense("kal 1500 ka petrol dalwaya", 1500.0, ExpenseCategory.TRANSPORT, "Petrol", today.minusDays(1))
         expense("2 hazar kharch hue dawai par", 2000.0, ExpenseCategory.HEALTH, "Dawai")
         expense("uber ko 400 diye", 400.0, ExpenseCategory.TRANSPORT, "Uber")
     }

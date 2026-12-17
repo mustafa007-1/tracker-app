@@ -55,7 +55,7 @@ def ask(t, save=False, name=None):
         tap("Save", last=True)
         if name: shot(name + "_saved")
 
-r = subprocess.run("./gradlew connectedDebugAndroidTest --console=plain 2>&1 | tail -40", shell=True, capture_output=True, text=True); say("ON ANDROID:", r.stdout[-2500:])
+t0 = time.time(); r = subprocess.run("./gradlew connectedDebugAndroidTest --console=plain 2>&1 | tail -40", shell=True, capture_output=True, text=True); say("ON ANDROID:", round(time.time() - t0), "s", r.stdout[-700:]); sh("true"); subprocess.run("cat app/build/outputs/androidTest-results/connected/debug/*.xml app/build/outputs/androidTest-results/connected/*.xml > $OUT/device_tests.txt 2>/dev/null", shell=True)
 sh("settings put global window_animation_scale 0"); sh("settings put system time_12_24 12"); sh("cmd locale set-app-locales com.tracker.app --locales en-US")
 def old():
     r = adb("install", "-r", "-g", os.environ["OLD"]); say(r.stdout.decode()[-200:]); launch(); wait("Quick Summary", s=40)
@@ -79,7 +79,7 @@ step("expense with screenshots", lambda: ask("kal 1500 ka petrol dalwaya", save=
 step("clash", lambda: (ask("call Ali tomorrow at 3:30pm", name="clash"), wait("Careful", exact=False), tap("Cancel", last=True)))
 step("week", lambda: (ask("What's on this week?", name="week"), wait("Project meeting", exact=False)))
 step("spending", lambda: (ask("How much did I spend this month?", name="spending"), wait("Rs 11,430", exact=False)))
-step("free", lambda: (ask("Am I free tomorrow?", name="free"), wait("Free tomorrow", exact=False)))
+step("free", lambda: (ask("Am I free tomorrow?", name="free"), wait("Also planned", exact=False)))
 def money(): tap("Money"); wait("Transport"); shot("money"); tap("Set a monthly budget"); replace_text("30000"); hide(); tap("Save"); wait("Monthly budget: Rs 30,000"); shot("money_budget"); sh("input swipe 500 1700 500 600 300"); time.sleep(1); shot("money_list")
 step("money", money)
 step("today", lambda: (tap("Today"), wait("Plan"), shot("today"), sh("input swipe 500 1700 500 600 300"), time.sleep(1), shot("today_more")))

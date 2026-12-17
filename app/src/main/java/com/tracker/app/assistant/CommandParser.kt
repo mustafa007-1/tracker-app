@@ -16,7 +16,7 @@ object CommandParser {
 
     private const val REMIND = "remind|reminder|yaad|alarm|don'?t forget|bhoolna|bhulna"
     private const val EVENT = "meeting|appointment|event|class|lecture|exam|paper|quiz|viva|interview|call|party|flight|deadline|schedule|book"
-    private const val SPENT = "spent|paid|bought|cost|expense|kharch|kharcha|kharche|kharida|kharidi|kharide|diye|diya|dia|lagay|lage|laga"
+    private const val SPENT = "spent|paid|bought|cost|expense|kharch|kharcha|kharche|kharida|kharidi|kharide|diye|diya|dia|lagay|lage|laga|dalwaya|dalwayi|bharwaya|karwaya|karwayi"
     /** Something still to do, so a number in it is not money already spent. */
     private const val TO_DO = "karna|karni|karne|karwani|karwana|karwane|dena|deni|dene|jana|lena|leni|lene|tak|due|deadline|need to|have to|must|before"
     private const val QUESTION_START = "do i|did i|am i|is|are|was|can i|should i|what|what's|whats|when|where|which|who|how|why|kya|kab|kahan|kaun|kitna|kitne|kitni"

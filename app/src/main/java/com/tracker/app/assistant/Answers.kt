@@ -155,11 +155,15 @@ object Answers {
         val slots = Agenda.freeSlots(items, notBefore = now)
         val name = dayName(day, s.today)
         val events = items.count { it.minuteOfDay != null && it.durationMinutes > 0 && !it.done }
-        return when {
-            slots.isEmpty() -> "No free hour left ${name} between 9 AM and 9 PM."
+        // No length is known for these, so they do not close a slot, but the user should hear about them.
+        val points = items.filter { (it.minuteOfDay ?: -1) >= now && it.durationMinutes == 0 && !it.done }
+        val also = if (points.isEmpty()) "" else points.joinToString(", ", "\nAlso planned: ", ".") { "${clockText(it.minuteOfDay!!)} ${it.title}" }
+        val free = when {
+            slots.isEmpty() -> "No free hour left $name between 9 AM and 9 PM."
             events == 0 -> "Yes, nothing with a fixed length is planned $name."
             else -> "Free $name:\n" + slots.joinToString("\n") { "• ${clockText(it.from)} – ${clockText(it.to)}" }
         }
+        return free + also
     }
 
     private fun milkBill(s: Snapshot): String {
