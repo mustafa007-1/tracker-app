@@ -59,7 +59,7 @@ class AnswersTest {
 
     @Test
     fun freeTimeSkipsThePastAndTheEvents() =
-        assertEquals("Free today:\n• 10:00 AM – 2:00 PM\n• 4:00 PM – 9:00 PM", ask("am I free today?"))
+        assertEquals("Free today:\n• 10:00 AM – 2:00 PM\n• 4:00 PM – 9:00 PM\nAlso planned: 5:00 PM Call Ali.", ask("am I free today?"))
 
     @Test
     fun aClashIsMentionedBeforeSaving() {
