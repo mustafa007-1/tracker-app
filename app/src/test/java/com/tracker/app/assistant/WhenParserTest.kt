@@ -129,4 +129,18 @@ class WhenParserTest {
     fun leapDay() {
         assertEquals(LocalDate.of(2028, 2, 29), WhenParser.parse("party on 29 feb", now).date)
     }
+
+    @Test
+    fun sentencesThatWereReadWrongly() {
+        check("kal shaam 5 se 7 baje class", "2026-12-18", "17:00", minutes = 120)
+        check("kal shaam paanch se saat baje class", "2026-12-18", "17:00", minutes = 120)
+        check("last monday", "2026-12-14")
+        check("pichle jumme ko", "2026-12-11")
+        check("kal paanch baje", "2026-12-18", "17:00")
+        check("kal dhai baje", "2026-12-18", "14:30")
+        check("kal subah ke 5 baje", "2026-12-18", "05:00")
+        check("do ghante baad", "2026-12-17", "12:00")
+        check("agle mahine ki 5 ko", "2027-01-05")
+        check("har subah 7 baje", "2026-12-18", "07:00", repeat = Repeat.DAILY)
+    }
 }

@@ -9,7 +9,7 @@ import java.time.YearMonth
 enum class ExpenseCategory(val label: String, vararg val words: String) {
     FOOD("Food", "food", "lunch", "dinner", "breakfast", "nashta", "khana", "khaana", "chai", "tea", "coffee", "biryani",
         "burger", "pizza", "restaurant", "hotel", "snack", "snacks", "samosa", "roti", "naan", "shawarma"),
-    GROCERIES("Groceries", "grocery", "groceries", "sabzi", "vegetables", "fruit", "fruits", "phal", "atta", "chawal", "rice",
+    GROCERIES("Groceries", "grocery", "groceries", "sabzi", "vegetables", "fruit", "fruits", "phal", "atta", "aata", "chawal", "rice",
         "cheeni", "sugar", "ghee", "oil", "anda", "ande", "eggs", "milk", "doodh", "dahi", "chicken", "meat", "gosht", "ration", "rashan"),
     TRANSPORT("Transport", "petrol", "fuel", "diesel", "cng", "uber", "careem", "indrive", "yango", "taxi", "rickshaw", "bus",
         "metro", "fare", "parking", "toll", "car", "gari", "gaari", "bike", "mechanic", "transport"),

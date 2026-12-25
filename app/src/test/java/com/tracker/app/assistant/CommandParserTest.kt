@@ -96,6 +96,22 @@ class CommandParserTest {
     }
 
     @Test
+    fun amountsInWords() {
+        expense("petrol dhai hazar", 2500.0, ExpenseCategory.TRANSPORT, "Petrol")
+        expense("chai paanch sau rupay", 500.0, ExpenseCategory.FOOD, "Chai")
+        expense("5 kg aata 1200", 1200.0, ExpenseCategory.GROCERIES, "5 kg aata")
+    }
+
+    @Test
+    fun anEveningClassStaysInTheEvening() {
+        val p = (parse("kal shaam 5 se 7 baje class") as Command.Propose).proposal as ReminderProposal
+        assertEquals(tomorrow, p.date)
+        assertEquals(17 * 60, p.minuteOfDay)
+        assertEquals(120, p.durationMinutes)
+        assertEquals("Class", p.title)
+    }
+
+    @Test
     fun milkAndRent() {
         assertEquals(Command.ShowMilkBill, parse("how much is the milk bill"))
         assertEquals(Command.ShowMilkBill, parse("doodh ka hisab"))

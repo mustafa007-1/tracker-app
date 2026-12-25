@@ -69,5 +69,10 @@ def small():
     tap("Calendar"); tap("Add reminder"); time.sleep(1); shot("s_reminder"); tap("Cancel")
 step("small phone", small)
 sh("wm size reset"); sh("wm density reset"); time.sleep(2)
+def urdu():
+    launch(); tap("Assistant"); ask("kal shaam 5 se 7 baje class"); shot("u_evening"); has("5:00 PM", "7:00 PM") if find("5:00 PM", False) else has("5:00", "7:00")
+    ask("petrol dhai hazar rupay"); shot("u_amount"); has("2,500")
+    ask("5 kg aata 1200"); shot("u_kg"); has("1,200")
+step("sentences read wrongly in 2.1", urdu)
 say("crashes after tests:", (crash()[-2500:] if "com.tracker.app" in crash() else "none"))
 json.dump(B, open(f"{OUT}/bounds.json", "w")); say(json.dumps(B)); c = crash(); say("crashes:", c[-2500:] if "com.tracker.app" in c else "none"); say(f"RESULT {ok} passed, {bad} failed")
