@@ -68,7 +68,7 @@ fun MilkScreen(viewModel: MilkViewModel, onBack: () -> Unit) {
         dock = { Button(onClick = { showDatePicker = true }, modifier = Modifier.heightIn(min = 52.dp)) { Text("Add skipped day") } }
     ) {
         item(key = "bill") {
-            BigNumber("Unpaid", money(unpaid), summary?.let { "${formatLiters(it.unpaidLiters)} since ${formatShortDay(it.unpaidSince)}" }) {
+            BigNumber("Unpaid", money(unpaid), summary?.let { if (unpaid > 0) "${formatLiters(it.unpaidLiters)} since ${formatShortDay(it.unpaidSince)}" else "All paid" }) {
                 Button(
                     onClick = { showPayConfirm = true },
                     enabled = unpaid > 0,

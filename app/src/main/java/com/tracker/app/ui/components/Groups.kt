@@ -52,6 +52,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -72,6 +73,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.tracker.app.ui.theme.tabular
@@ -321,13 +323,14 @@ fun ValueRow(
     ) {
         if (icon != null) RowIcon(icon)
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             if (detail != null) Note(detail)
         }
         if (value != null) {
             Text(
                 value,
                 style = MaterialTheme.typography.titleMedium.tabular(),
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.End,
                 modifier = Modifier
                     .padding(start = 12.dp)
@@ -429,6 +432,13 @@ fun EitherOrRow(title: String, yes: String, no: String, isYes: Boolean, onChange
             EitherOr(yes, no, isYes, onChange, Modifier.padding(start = 8.dp))
         }
     }
+}
+
+/** Text that grows with the phone's text size only up to [max], for places that can't get wider. */
+@Composable
+fun CappedText(max: Float, content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, max)), content = content)
 }
 
 /** The round button at the bottom of a screen. */

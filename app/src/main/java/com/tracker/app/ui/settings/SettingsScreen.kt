@@ -261,14 +261,17 @@ fun SettingsScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                     TextButton(onClick = { dialog = null }) { Text("Cancel") }
                 }
             ) {
-                Column {
-                    Text(
-                        "Pick any day milk was (or will be) taken. Milk days repeat every 2 days from it.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                    )
-                    DatePicker(state = dateState)
-                }
+                // As the title of the calendar, it leaves room for the buttons.
+                DatePicker(
+                    state = dateState,
+                    title = {
+                        Text(
+                            "Pick a day with milk. Milk days repeat every 2 days from it.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(start = 24.dp, top = 16.dp, end = 24.dp)
+                        )
+                    }
+                )
             }
         }
 

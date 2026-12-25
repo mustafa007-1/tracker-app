@@ -41,8 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -58,6 +56,7 @@ import com.tracker.app.ui.PlanViewModel
 import com.tracker.app.ui.TrackerViewModelFactory
 import com.tracker.app.ui.assistant.AssistantScreen
 import com.tracker.app.ui.calendar.CalendarScreen
+import com.tracker.app.ui.components.CappedText
 import com.tracker.app.ui.components.LocalCurrency
 import com.tracker.app.ui.garage.GarageScreen
 import com.tracker.app.ui.milk.MilkScreen
@@ -118,9 +117,8 @@ class MainActivity : ComponentActivity() {
 /** Grows with the phone's text size, but only as far as "Assistant" fits into a fifth of the screen. */
 @Composable
 private fun TabLabel(text: String) {
-    val density = LocalDensity.current
     val room = (LocalConfiguration.current.screenWidthDp - 32) / 5f
-    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, room / 54f))) {
+    CappedText(room / 54f) {
         Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
     }
 }

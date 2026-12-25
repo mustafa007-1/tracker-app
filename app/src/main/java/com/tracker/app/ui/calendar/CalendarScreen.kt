@@ -41,6 +41,7 @@ import com.tracker.app.data.Reminder
 import com.tracker.app.data.Repeat
 import com.tracker.app.ui.PlanState
 import com.tracker.app.ui.PlanViewModel
+import com.tracker.app.ui.components.CappedText
 import com.tracker.app.ui.components.ClashNote
 import com.tracker.app.ui.components.GroupSurface
 import com.tracker.app.ui.components.GroupTitle
@@ -235,16 +236,20 @@ private fun DayCell(day: LocalDate, isSelected: Boolean, isToday: Boolean, remin
                     CircleShape
                 )
         ) {
-            Text(
-                "${day.dayOfMonth}",
-                style = MaterialTheme.typography.bodyLarge.tabular(),
-                fontWeight = if (isToday) FontWeight.Bold else null,
-                color = when {
-                    isSelected -> MaterialTheme.colorScheme.onPrimary
-                    isToday -> MaterialTheme.colorScheme.onPrimaryContainer
-                    else -> MaterialTheme.colorScheme.onSurface
-                }
-            )
+            CappedText(1.3f) {
+                Text(
+                    "${day.dayOfMonth}",
+                    maxLines = 1,
+                    softWrap = false,
+                    style = MaterialTheme.typography.bodyLarge.tabular(),
+                    fontWeight = if (isToday) FontWeight.Bold else null,
+                    color = when {
+                        isSelected -> MaterialTheme.colorScheme.onPrimary
+                        isToday -> MaterialTheme.colorScheme.onPrimaryContainer
+                        else -> MaterialTheme.colorScheme.onSurface
+                    }
+                )
+            }
         }
         Row(
             modifier = Modifier
