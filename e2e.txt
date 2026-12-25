@@ -1,0 +1,33 @@
+Performing Streamed Install
+Success
+
+PASS first start
+PASS assistant: save, change, ask
+PASS home
+PASS calendar
+PASS edit, delete, undo
+PASS money
+PASS milk: price, pay, undo
+PASS rentees: paid, not paid, dues
+PASS garage
+PASS settings
+PASS data after restart
+PASS dark
+PASS 200% text
+PASS small phone
+FAIL sentences read wrongly in 2.1 - ('7:00 PM', "Assistant | Works offline, on this phone. | Salam! What can I do for you?\n\nType or say it in your own words. For example:\n• Remind me to call Ali tomorrow at 5pm\n• Kal subah 9 baje dawai yaad dilana\n• Petrol 1200\n• What's on this week?\n• How much did I spend this month?\n• Am I free tomorrow? | kal shaam 5 se 7 baje class | Shall I save this? | Class | Tomorrow (26 Dec 2026, Sat) | 5:00 PM · 2 h | Save | Change | Cancel | What's on today? | Is hafte ka plan | How much did I spend this month? | Speak | Type here | Send | Today | Calendar | Assistant | Money | More")
+Traceback (most recent call last):
+  File "<string>", line 46, in step
+  File "/home/runner/work/tracker-app/tracker-app/lab/home.py", line 73, in urdu
+    launch(); tap("Assistant"); ask("kal shaam 5 se 7 baje class"); shot("u_evening"); has("5:00 PM", "7:00 PM") if find("5:00 PM", False) else has("5:00", "7:00")
+                                                                                       ~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/tracker-app/tracker-app/lab/home.py", line 7, in has
+    for x in t: assert x in u, (x, u)
+                       ^^^^^^
+AssertionError: ('7:00 PM', "Assistant | Works offline, on this phone. | Salam! What can I do for you?\n\nType or say it in your own words. For example:\n• Remind me to call Ali tomorrow at 5pm\n• Kal subah 9 baje dawai yaad dilana\n• Petrol 1200\n• What's on this week?\n• How much did I spend this month?\n• Am I free tomorrow? | kal shaam 5 se 7 baje class | Shall I save this? | Class | Tomorrow (26 Dec 2026, Sat) | 5:00 PM · 2 h | Save | Change | Cancel | What's on today? | Is hafte ka plan | How much did I spend this month? | Speak | Type here | Send | Today | Calendar | Assistant | Money | More")
+
+crash log: 
+crashes after tests: none
+{}
+crashes: none
+RESULT 14 passed, 1 failed
