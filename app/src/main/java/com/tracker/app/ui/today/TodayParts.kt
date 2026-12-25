@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.tracker.app.data.AgendaItem
 import com.tracker.app.data.Reminder
@@ -90,7 +91,7 @@ internal fun LargeTitle(today: LocalDate, progress: String?) {
     Column(modifier = Modifier.padding(bottom = 16.dp)) {
         Text("Today", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
         Text(
-            listOfNotNull(today.format(longDay), progress).joinToString(" · "),
+            listOfNotNull(today.format(longDay), progress?.replace(' ', '\u00A0')).joinToString(" · "),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp)
@@ -224,23 +225,51 @@ internal fun PlanRow(
                     )
                 }
             }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                fun choose(action: () -> Unit) {
-                    menu = false
-                    action()
-                }
-                if (toggle != null) {
-                    DropdownMenuItem(
-                        text = { Text(if (item.done) "Mark as not done" else "Mark as done") },
-                        onClick = { choose { toggle(!item.done) } }
-                    )
-                }
-                DropdownMenuItem(text = { Text("Edit") }, onClick = { choose(onOpen) })
+            RowMenu(
+                open = menu,
+                done = item.done,
+                repeats = reminder.repeat != Repeat.NONE,
+                onClose = { menu = false },
+                onDone = toggle,
+                onEdit = onOpen,
+                onDelete = onDelete
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowMenu(
+    open: Boolean,
+    done: Boolean,
+    repeats: Boolean,
+    onClose: () -> Unit,
+    onDone: ((Boolean) -> Unit)?,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    fun choose(action: () -> Unit) {
+        onClose()
+        action()
+    }
+    // The menu takes its colour and corners from the theme only.
+    MaterialTheme(
+        colorScheme = colors.copy(surface = colors.surfaceContainer),
+        shapes = MaterialTheme.shapes.copy(extraSmall = RoundedCornerShape(14.dp))
+    ) {
+        DropdownMenu(expanded = open, onDismissRequest = onClose, offset = DpOffset(TextStart, 0.dp)) {
+            if (onDone != null) {
                 DropdownMenuItem(
-                    text = { Text(if (reminder.repeat == Repeat.NONE) "Delete" else "Delete all repeats", color = colors.error) },
-                    onClick = { choose(onDelete) }
+                    text = { Text(if (done) "Mark as not done" else "Mark as done", style = MaterialTheme.typography.bodyLarge) },
+                    onClick = { choose { onDone(!done) } }
                 )
             }
+            DropdownMenuItem(text = { Text("Edit", style = MaterialTheme.typography.bodyLarge) }, onClick = { choose(onEdit) })
+            DropdownMenuItem(
+                text = { Text(if (repeats) "Delete all repeats" else "Delete", style = MaterialTheme.typography.bodyLarge, color = colors.error) },
+                onClick = { choose(onDelete) }
+            )
         }
     }
 }
@@ -354,7 +383,7 @@ private fun MilkAnswer(taken: Boolean, onAnswer: (Boolean) -> Unit, fillWidth: B
     Row(
         modifier = (if (fillWidth) Modifier.fillMaxWidth() else Modifier)
             .clip(RoundedCornerShape(12.dp))
-            .background(colors.surfaceVariant)
+            .background(colors.outlineVariant)
             .padding(2.dp)
             .selectableGroup()
     ) {
@@ -444,7 +473,7 @@ fun BudgetBar(spent: Double, budget: Double) {
     LinearProgressIndicator(
         progress = { (spent / budget).coerceIn(0.0, 1.0).toFloat() },
         color = if (spent > budget) readable(UnpaidRed) else MaterialTheme.colorScheme.primary,
-        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        trackColor = MaterialTheme.colorScheme.outlineVariant,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 6.dp, max = 6.dp)

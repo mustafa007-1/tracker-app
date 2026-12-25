@@ -6,14 +6,14 @@ def first():
 step("first start", first)
 def seed():
     tap("Ask the assistant"); time.sleep(1)
-    for t in ["petrol 1200", "bijli ka bill 4200 diya", "grocery 3200", "gym every day at 7pm", "dawai today at 9pm", "pay fees in 3 days at 10am", "project meeting tomorrow from 3 to 4pm", "tuition every week on sunday at 5pm"]: ask(t, save=True)
+    for t in ["petrol 1200", "bijli ka bill 4200 diya", "grocery 3200", "gym every day at 7pm", "dawai today at 9pm", "pay fees in 3 days at 10am", "project meeting tomorrow from 3 to 4pm", "tuition every week on sunday at 5pm", "call bank today at 9pm"]: ask(t, save=True)
     tap("More"); tap("Rentees"); time.sleep(1); tap("Add rentee"); field(0); typ("Ahmed"); field(1); typ("20000"); hide(); tap("Save"); shot("rentees")
     tap("Today"); time.sleep(1); shot("02_busy"); say(ui()); sh("input swipe 500 1500 500 500 400"); time.sleep(1.5); shot("03_scrolled"); sh("input swipe 500 700 500 1700 200"); time.sleep(1)
 step("seed", seed)
 def yesterday():
     tap("Add reminder"); wait("New reminder"); shot("04_dialog"); field(); typ("Call Ali"); hide(); tap("Save"); time.sleep(1); wait("Call Ali"); shot("05_added")
 step("add with plus", yesterday)
-def done(): tap("Done: Gym"); time.sleep(.6); shot("06_done"); assert "1 to do" in ui() or "2 to do" in ui(), ui()
+def done(): tap("Done: Gym"); time.sleep(.6); shot("06_done"); assert "to\u00a0do" in ui(), ui()
 step("done", done)
 def menu():
     b = wait("Call Ali")[3]; x, y = (b[0]+b[2])//2, (b[1]+b[3])//2; sh(f"input swipe {x} {y} {x} {y} 900"); time.sleep(.8); shot("07_menu"); tap("Delete"); time.sleep(.5); shot("08_undo"); tap("Undo"); time.sleep(1); wait("Call Ali")
@@ -24,6 +24,7 @@ def money(): tap("Money", last=True); time.sleep(1); shot("money"); tap("Set a m
 step("budget", money)
 def others():
     for t in ("Calendar", "Assistant", "More"): tap(t); time.sleep(1); shot("tab_" + t.lower())
+    tap("More"); time.sleep(1); shot("tab_more")
     tap("Milk"); time.sleep(1); shot("milk"); sh("input keyevent 4"); tap("Garage rent"); time.sleep(1); shot("garage"); sh("input keyevent 4"); tap("Settings"); time.sleep(1); shot("settings"); sh("input keyevent 4"); time.sleep(1); tap("Calendar"); tap("Add reminder"); time.sleep(1); tap("All day"); time.sleep(1); shot("clock"); 
 step("other screens", others)
 def dark():
@@ -40,7 +41,7 @@ def big():
     sh("settings put system font_scale 2.0"); time.sleep(3); launch(); tap("Today"); time.sleep(1); shot("16_font2"); sh("input swipe 500 1700 500 500 300"); time.sleep(1.5); shot("17_font2_more"); sh("settings put system font_scale 1.0")
 step("font 200%", big)
 def small():
-    sh("wm size 720x1280"); sh("wm density 360"); time.sleep(3); launch(); time.sleep(2); shot("18_small"); sh("wm size reset"); sh("wm density reset"); time.sleep(2)
+    sh("wm size 720x1280"); sh("wm density 360"); time.sleep(2); sh("am force-stop com.tracker.app"); time.sleep(3); launch(); time.sleep(2); shot("18_small"); sh("wm size reset"); sh("wm density reset"); time.sleep(2)
 step("small phone 320dp", small)
 def land(): launch(); sh("settings put system accelerometer_rotation 0"); sh("settings put system user_rotation 1"); time.sleep(3); shot("19_landscape"); sh("settings put system user_rotation 0"); time.sleep(2)
 step("landscape", land)

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -199,8 +201,8 @@ fun TodayContent(state: PlanState, actions: TodayActions) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .widthIn(max = 640.dp)
-                .padding(bottom = 80.dp)
-        )
+                .padding(start = 4.dp, end = 4.dp, bottom = 80.dp)
+        ) { Snackbar(it, shape = RoundedCornerShape(14.dp)) }
     }
 
     editing?.let { reminder ->

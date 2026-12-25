@@ -40,6 +40,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -112,6 +115,16 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Grows with the phone's text size, but only as far as "Assistant" fits into a fifth of the screen. */
+@Composable
+private fun TabLabel(text: String) {
+    val density = LocalDensity.current
+    val room = (LocalConfiguration.current.screenWidthDp - 32) / 5f
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, room / 54f))) {
+        Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+    }
+}
+
 @Composable
 private fun TrackerApp(app: TrackerApplication) {
     val navController = rememberNavController()
@@ -145,7 +158,7 @@ private fun TrackerApp(app: TrackerApplication) {
                                         else openTab(tab.route)
                                     },
                                     icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
-                                    label = { Text(tab.label, maxLines = 1) },
+                                    label = { TabLabel(tab.label) },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = MaterialTheme.colorScheme.primary,
                                         selectedTextColor = MaterialTheme.colorScheme.primary,

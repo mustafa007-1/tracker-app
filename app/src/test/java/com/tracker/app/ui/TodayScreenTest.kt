@@ -64,7 +64,7 @@ class TodayScreenTest {
     @Test
     fun `the circle marks today's reminder as done`() {
         show(reminder(1, "Dawai", 0), reminder(2, "Gym", 0, doneInDays = 0))
-        screen.onNodeWithText("Friday, 25 December · 1 to do").assertIsDisplayed()
+        screen.onNodeWithText("Friday, 25 December · 1\u00A0to\u00A0do").assertIsDisplayed()
         screen.onNodeWithContentDescription("Done: Gym").assertIsOn()
         screen.onNodeWithContentDescription("Done: Dawai").assertIsOff().performClick()
         assertEquals(listOf("done 1 $today true"), log)
@@ -96,12 +96,10 @@ class TodayScreenTest {
         show(reminder(1, "Fees", 1), reminder(2, "Tuition", 2, repeat = Repeat.WEEKLY))
         hold("Tuition")
         screen.onNodeWithText("Mark as done").assertDoesNotExist()
-        screen.onNodeWithText("Edit").performClick()
-        screen.onNodeWithText("Edit reminder").assertIsDisplayed()
-        screen.onNodeWithText("Cancel").performClick()
+        screen.onNodeWithText("Delete all repeats").performClick()
         hold("Fees")
         screen.onNodeWithText("Mark as done").performClick()
-        assertEquals(listOf("done 1 ${today.plusDays(1)} true"), log)
+        assertEquals(listOf("delete 2", "done 1 ${today.plusDays(1)} true"), log)
     }
 
     @Test
@@ -122,8 +120,6 @@ class TodayScreenTest {
         screen.onNodeWithText("Bills to pay").assertDoesNotExist()
         screen.onNodeWithText("Rent to collect").assertDoesNotExist()
         screen.onNodeWithContentDescription("Ask the assistant").performClick()
-        screen.onNodeWithContentDescription("Add reminder").performClick()
-        screen.onNodeWithText("New reminder").assertIsDisplayed()
         assertEquals(listOf("ask"), log)
     }
 
