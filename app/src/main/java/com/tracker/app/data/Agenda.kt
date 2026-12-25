@@ -37,7 +37,7 @@ object Agenda {
      */
     fun upcoming(today: LocalDate, reminders: List<Reminder>, limit: Int = 3): List<AgendaItem> =
         (1L..7L).flatMap { forDay(today.plusDays(it), reminders) }
-            .filter { !it.done && (it.reminder?.repeat != Repeat.DAILY || it.reminder?.startDay == it.day) }
+            .filter { !it.done && (it.reminder?.repeat != Repeat.DAILY || it.reminder.startDay == it.day) }
             .distinctBy { it.reminder?.id }
             .take(limit)
 
