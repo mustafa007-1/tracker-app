@@ -1,0 +1,4 @@
+<resources>
+    <!-- Shown for a moment before the first screen is drawn. Same as the page colour in Color.kt. -->
+    <color name="window_background">#F3F4F7</color>
+</resources>

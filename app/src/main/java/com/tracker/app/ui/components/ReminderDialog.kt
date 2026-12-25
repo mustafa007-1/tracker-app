@@ -3,6 +3,7 @@ package com.tracker.app.ui.components
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -70,8 +71,8 @@ fun ReminderDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { picking = "day" }, modifier = Modifier.weight(1f)) { Text(formatShortDay(day)) }
-                    OutlinedButton(onClick = { picking = "time" }, modifier = Modifier.weight(1f)) {
+                    OutlinedButton(onClick = { picking = "day" }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) { Text(formatShortDay(day)) }
+                    OutlinedButton(onClick = { picking = "time" }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
                         Text(minute?.let(::clockText) ?: "All day")
                     }
                 }

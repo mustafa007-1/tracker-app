@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tracker.app.assistant.AiSettings
+import com.tracker.app.data.DEFAULT_CURRENCY
 import com.tracker.app.data.GarageState
 import com.tracker.app.data.MilkSettings
 import com.tracker.app.data.MilkSummary
@@ -31,7 +32,7 @@ data class SettingsUiState(
     val milkSummary: MilkSummary? = null,
     val reminder: ReminderSettings = ReminderSettings(),
     val garage: GarageState = GarageState(),
-    val currency: String = "₹",
+    val currency: String = DEFAULT_CURRENCY,
     val loading: Boolean = true
 )
 

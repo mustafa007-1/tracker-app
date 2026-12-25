@@ -4,6 +4,9 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.util.Locale
 
+/** Used until another symbol is chosen in the settings. */
+const val DEFAULT_CURRENCY = "Rs "
+
 /** Largest amount that can be typed in. Protects against slips such as an extra row of zeros. */
 const val MAX_AMOUNT = 1_000_000_000.0
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tracker.app.assistant.Answers
 import com.tracker.app.assistant.Snapshot
+import com.tracker.app.data.DEFAULT_CURRENCY
 import com.tracker.app.data.Expense
 import com.tracker.app.data.GarageState
 import com.tracker.app.data.MilkPlan
@@ -33,7 +34,7 @@ data class PlanState(
     val garage: GarageState = GarageState(),
     val spending: List<Spending> = emptyList(),
     val budget: Double = 0.0,
-    val currency: String = "₹",
+    val currency: String = DEFAULT_CURRENCY,
     val loading: Boolean = true
 ) {
     val snapshot: Snapshot

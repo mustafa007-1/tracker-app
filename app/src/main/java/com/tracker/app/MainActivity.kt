@@ -7,6 +7,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -15,9 +19,17 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Menu
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +38,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -35,6 +52,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.tracker.app.data.DEFAULT_CURRENCY
 import com.tracker.app.notification.AlarmScheduler
 import com.tracker.app.ui.PlanViewModel
 import com.tracker.app.ui.TrackerViewModelFactory
@@ -52,12 +70,12 @@ import com.tracker.app.ui.today.TodayScreen
 import kotlinx.coroutines.launch
 
 /** The bottom bar. Milk, rentees, garage and settings are opened from "More". */
-private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
-    TODAY("today", "Today", Icons.Filled.Home),
-    CALENDAR("calendar", "Calendar", Icons.Filled.CalendarMonth),
-    ASSISTANT("assistant", "Assistant", Icons.Filled.AutoAwesome),
-    MONEY("money", "Money", Icons.Filled.AccountBalanceWallet),
-    MORE("more", "More", Icons.Filled.Menu)
+private enum class Tab(val route: String, val label: String, val icon: ImageVector, val selectedIcon: ImageVector) {
+    TODAY("today", "Today", Icons.Outlined.Home, Icons.Filled.Home),
+    CALENDAR("calendar", "Calendar", Icons.Outlined.CalendarMonth, Icons.Filled.CalendarMonth),
+    ASSISTANT("assistant", "Assistant", Icons.Outlined.AutoAwesome, Icons.Filled.AutoAwesome),
+    MONEY("money", "Money", Icons.Outlined.AccountBalanceWallet, Icons.Filled.AccountBalanceWallet),
+    MORE("more", "More", Icons.Outlined.Menu, Icons.Filled.Menu)
 }
 
 class MainActivity : ComponentActivity() {
@@ -97,11 +115,21 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Grows with the phone's text size, but only as far as "Assistant" fits into a fifth of the screen. */
+@Composable
+private fun TabLabel(text: String) {
+    val density = LocalDensity.current
+    val room = (LocalConfiguration.current.screenWidthDp - 32) / 5f
+    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, room / 54f))) {
+        Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
+    }
+}
+
 @Composable
 private fun TrackerApp(app: TrackerApplication) {
     val navController = rememberNavController()
     val factory = remember { TrackerViewModelFactory(app) }
-    val currency by app.repository.prefs.currencySymbol.collectAsState(initial = "₹")
+    val currency by app.repository.prefs.currencySymbol.collectAsState(initial = DEFAULT_CURRENCY)
     val plan: PlanViewModel = viewModel(factory = factory)
 
     fun openTab(route: String) = navController.navigate(route) {
@@ -114,21 +142,30 @@ private fun TrackerApp(app: TrackerApplication) {
         TrackerTheme {
             Scaffold(
                 bottomBar = {
-                    NavigationBar {
-                        val entry by navController.currentBackStackEntryAsState()
-                        val route = entry?.destination?.route
-                        val current = Tab.entries.firstOrNull { it.route == route } ?: Tab.MORE
-                        Tab.entries.forEach { tab ->
-                            NavigationBarItem(
-                                selected = route != null && tab == current,
-                                onClick = {
-                                    // From "Milk", a tap on More goes back to the list.
-                                    if (tab == current && route != tab.route) navController.popBackStack(tab.route, inclusive = false)
-                                    else openTab(tab.route)
-                                },
-                                icon = { Icon(tab.icon, contentDescription = null) },
-                                label = { Text(tab.label) }
-                            )
+                    Column {
+                        HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
+                        NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp) {
+                            val entry by navController.currentBackStackEntryAsState()
+                            val route = entry?.destination?.route
+                            val current = Tab.entries.firstOrNull { it.route == route } ?: Tab.MORE
+                            Tab.entries.forEach { tab ->
+                                val selected = route != null && tab == current
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = {
+                                        // From "Milk", a tap on More goes back to the list.
+                                        if (tab == current && route != tab.route) navController.popBackStack(tab.route, inclusive = false)
+                                        else openTab(tab.route)
+                                    },
+                                    icon = { Icon(if (selected) tab.selectedIcon else tab.icon, contentDescription = null) },
+                                    label = { TabLabel(tab.label) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        indicatorColor = Color.Transparent
+                                    )
+                                )
+                            }
                         }
                     }
                 }
@@ -136,6 +173,8 @@ private fun TrackerApp(app: TrackerApplication) {
                 NavHost(
                     navController = navController,
                     startDestination = Tab.TODAY.route,
+                    enterTransition = { fadeIn(tween(180)) },
+                    exitTransition = { fadeOut(tween(120)) },
                     modifier = Modifier
                         .padding(padding)
                         .consumeWindowInsets(padding)

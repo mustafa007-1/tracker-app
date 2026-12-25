@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.tracker.app.data.DEFAULT_CURRENCY
 import com.tracker.app.data.Payment
 import com.tracker.app.data.formatMoney
 import com.tracker.app.data.parseAmount
@@ -52,8 +53,8 @@ fun readable(color: Color): Color = when {
     else -> color
 }
 
-/** Currency symbol chosen in Settings (₹, Rs, PKR, ...). */
-val LocalCurrency = compositionLocalOf { "₹" }
+/** Currency symbol chosen in Settings (Rs, PKR, ₹, ...). */
+val LocalCurrency = compositionLocalOf { DEFAULT_CURRENCY }
 
 @Composable
 fun money(amount: Double): String = formatMoney(amount, LocalCurrency.current)

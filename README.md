@@ -50,7 +50,7 @@ Type or say *"kal shaam 5 baje dawai yaad dilana"* or *"petrol 1200"*. The app s
 
 ## Features
 
-**Today.** The day's plan, everything that is still open, the milk question, spending so far and open bills.
+**Today.** The day's plan, everything overdue, the next days, the milk question, spending so far and open bills. Tap the circle to finish a reminder, hold a row for more, and undo a slip for a few seconds.
 
 **Calendar.** Month view with one-time and repeating reminders (daily, weekly, monthly, yearly). Events can have a length, and the app warns you when two overlap.
 
@@ -172,7 +172,7 @@ With a free Google Gemini key, Google may use what is sent to improve its produc
 
 | Layer | Tools |
 |---|---|
-| Interface | Kotlin, Jetpack Compose, Material 3 |
+| Interface | Kotlin, Jetpack Compose, Material 3, [Inter](https://rsms.me/inter/) (SIL Open Font License) |
 | Storage | Room, DataStore, Android Keystore |
 | Reminders | AlarmManager, notifications |
 | Online AI | Any service with the OpenAI chat format, without an extra library |
@@ -189,7 +189,7 @@ app/src/main/java/com/tracker/app/
 ├── data/                 database, settings, backup and all calculations
 ├── notification/         milk reminder, own reminders, restart of the phone
 └── ui/                   one folder per screen, shared components, theme
-app/src/test/             84 tests
+app/src/test/             93 tests
 .github/workflows/        tests, code check and APK on every push to main
 ```
 
@@ -271,9 +271,10 @@ To sign on your own computer, put `tracker-release-key.jks` in the project folde
 | Money and milk | Prices, schedule changes, rent carry-over, forecast | 26 |
 | Database | Payments, double taps, backup and restore, updates from versions 1 and 2 | 15 |
 | Reminders | Ringing once, missed, done and snoozed | 4 |
-| **Total** | | **84** |
+| Today screen | Done, undo, the menu, milk, empty days, what "Next days" shows | 9 |
+| **Total** | | **93** |
 
-The assistant's 39 tests also run on Android 8 and Android 14 emulators on GitHub, because Android reads some text patterns differently from Java. That test exists for a reason: it found a crash that all 84 tests above had missed.
+The assistant's 39 tests also run on Android 8 and Android 14 emulators on GitHub, because Android reads some text patterns differently from Java. That test exists for a reason: it found a crash that the 84 tests of that time had missed.
 
 Version 2.0 was also tried on an Android 14 emulator by a script that types, taps and waits for a real notification. A shorter version of the script also ran on Android 8, the oldest supported version. It was not tried on a physical phone.
 
