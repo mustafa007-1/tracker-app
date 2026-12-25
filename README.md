@@ -13,6 +13,8 @@ Type or say *"kal shaam 5 baje dawai yaad dilana"* or *"petrol 1200"*. The app s
 | Today | Assistant | Calendar | Money |
 |---|---|---|---|
 | ![Today screen](docs/today.png) | ![Assistant understanding Roman Urdu](docs/assistant.png) | ![Calendar](docs/calendar.png) | ![Money screen](docs/money.png) |
+| **Rentees** | **Milk** | **Settings** | **Dark mode** |
+| ![Rentees](docs/rentees.png) | ![Milk bill](docs/milk.png) | ![Settings](docs/settings.png) | ![Today in dark mode](docs/dark.png) |
 
 ---
 
@@ -21,6 +23,7 @@ Type or say *"kal shaam 5 baje dawai yaad dilana"* or *"petrol 1200"*. The app s
 - [What it does](#what-it-does)
 - [Features](#features)
 - [What the assistant understands](#what-the-assistant-understands)
+- [What changed in version 2.1](#what-changed-in-version-21)
 - [What changed in version 2.0](#what-changed-in-version-20)
 - [System architecture](#system-architecture)
 - [How a sentence becomes a reminder](#how-a-sentence-becomes-a-reminder)
@@ -82,6 +85,23 @@ Type or say *"kal shaam 5 baje dawai yaad dilana"* or *"petrol 1200"*. The app s
 | `Am I free tomorrow?` | Free hours between 9 AM and 9 PM |
 
 *Kal* means both yesterday and tomorrow. The app decides by the subject: money was spent yesterday, a reminder is for tomorrow. The card always shows the full date, so you can check it before you save.
+
+---
+
+## What changed in version 2.1
+
+**New look on every screen:** plain groups on a quiet page, one set of colours for light and dark, and the main button in reach of the thumb. Text stays readable at 200% size and on small phones.
+
+**Fixed:**
+
+| Problem in version 2.0 | Now |
+|---|---|
+| Ticking a later day of a repeating reminder also ticked today's | Later days of repeating reminders can't be ticked |
+| A daily reminder filled the whole *Next days* list | Each reminder is listed once |
+| A deleted or finished reminder was gone at once | **Undo** for a few seconds |
+| New installs showed prices in ₹ | They start with Rs. You can still choose another symbol |
+| At 200% text size, the calendar showed only the first digit of the day | The whole number fits |
+| The window for the first milk day pushed its buttons off the screen | They are always visible |
 
 ---
 
@@ -276,7 +296,7 @@ To sign on your own computer, put `tracker-release-key.jks` in the project folde
 
 The assistant's 39 tests also run on Android 8 and Android 14 emulators on GitHub, because Android reads some text patterns differently from Java. That test exists for a reason: it found a crash that the 84 tests of that time had missed.
 
-Version 2.0 was also tried on an Android 14 emulator by a script that types, taps and waits for a real notification. A shorter version of the script also ran on Android 8, the oldest supported version. It was not tried on a physical phone.
+Version 2.1 was also used on an Android 14 emulator by a script that types and taps through every screen: adding, changing, deleting and undoing, payments, dark mode, 200% text size and a small phone. It also waited for a real notification. It was not tried on a physical phone.
 
 ---
 

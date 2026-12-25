@@ -3,11 +3,10 @@ package com.tracker.app.ui.components
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -16,8 +15,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -31,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.tracker.app.assistant.clockText
 import com.tracker.app.data.Reminder
@@ -63,18 +59,17 @@ fun ReminderDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                OutlinedTextField(
+                QuietField(
                     value = title,
                     onValueChange = { if (it.length <= 120) title = it },
-                    label = { Text("What?") },
-                    keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth()
+                    label = "What?",
+                    singleLine = false,
+                    keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Sentences)
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { picking = "day" }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) { Text(formatShortDay(day)) }
-                    OutlinedButton(onClick = { picking = "time" }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(8.dp)) {
-                        Text(minute?.let(::clockText) ?: "All day")
-                    }
+                GroupSurface {
+                    ValueRow("Day", formatShortDay(day), onClickLabel = "Change", onClick = { picking = "day" })
+                    Hairline(Modifier.padding(start = 16.dp))
+                    ValueRow("Time", minute?.let(::clockText) ?: "All day", onClickLabel = "Change", onClick = { picking = "time" })
                 }
                 if (minute != null) {
                     ChipRow("Length", listOf(0, 30, 60, 90, 120, 180), duration, { durationText(it) }) { duration = it }
@@ -102,7 +97,7 @@ fun ReminderDialog(
                 }
             ) { Text("Save") }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 
     when (picking) {
@@ -161,7 +156,7 @@ fun DayPickerDialog(initial: LocalDate, onDismiss: () -> Unit, onPick: (LocalDat
                 }
             ) { Text("Choose") }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     ) { DatePicker(state = state) }
 }
 
@@ -178,6 +173,6 @@ fun ClockDialog(initialMinute: Int, onDismiss: () -> Unit, confirm: String, onAl
             }
         },
         confirmButton = { Button(onClick = { onPick(state.hour * 60 + state.minute) }) { Text(confirm) } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }

@@ -1,27 +1,16 @@
 package com.tracker.app.ui.rentees
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.Card
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,22 +19,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tracker.app.data.Rentee
+import com.tracker.app.ui.components.BigNumber
 import com.tracker.app.ui.components.ConfirmDialog
-import com.tracker.app.ui.components.PaidGreen
-import com.tracker.app.ui.components.PaymentRow
-import com.tracker.app.ui.components.SectionHeader
-import com.tracker.app.ui.components.StatusPill
-import com.tracker.app.ui.components.SummaryStatCard
-import com.tracker.app.ui.components.UnpaidRed
+import com.tracker.app.ui.components.EitherOrRow
+import com.tracker.app.ui.components.GroupSurface
+import com.tracker.app.ui.components.Hairline
+import com.tracker.app.ui.components.ListScreen
+import com.tracker.app.ui.components.Note
+import com.tracker.app.ui.components.RoundAdd
+import com.tracker.app.ui.components.ValueRow
 import com.tracker.app.ui.components.money
-import com.tracker.app.ui.components.readable
+import com.tracker.app.ui.components.payments
 
 @Composable
-fun RenteesScreen(viewModel: RenteeViewModel) {
+fun RenteesScreen(viewModel: RenteeViewModel, onBack: () -> Unit) {
     val rentees by viewModel.rentees.collectAsState()
     val payments by viewModel.payments.collectAsState()
     var showAddDialog by remember { mutableStateOf(false) }
@@ -56,58 +46,32 @@ fun RenteesScreen(viewModel: RenteeViewModel) {
     val totalPending = rentees.sumOf { it.totalPending }
     val collectedThisMonth by viewModel.collectedThisMonth.collectAsState()
 
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(onClick = { showAddDialog = true }) {
-                Icon(Icons.Filled.Add, contentDescription = "Add rentee")
-            }
-        }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item { Text("Rentees", style = MaterialTheme.typography.headlineMedium) }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SummaryStatCard(
-                        title = "Total pending",
-                        value = money(totalPending),
-                        valueColor = if (totalPending > 0) UnpaidRed else PaidGreen,
-                        modifier = Modifier.weight(1f)
-                    )
-                    SummaryStatCard(
-                        title = "Collected this month",
-                        value = money(collectedThisMonth),
-                        valueColor = PaidGreen,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-            if (rentees.isEmpty()) {
-                item { Text("Koi rentee add nahi kiya abhi tak. + button dabayein.") }
-            } else {
-                items(rentees, key = { "rentee-${it.id}" }) { rentee ->
-                    RenteeCard(
-                        rentee = rentee,
-                        onTogglePaid = { viewModel.setPaid(rentee, !rentee.currentMonthPaid) },
-                        onClearDues = { clearingRentee = rentee },
-                        onEdit = { editingRentee = rentee },
-                        onDelete = { deletingRentee = rentee }
-                    )
-                }
-            }
-
-            if (payments.isNotEmpty()) {
-                item { SectionHeader("Recent payments") }
-                items(payments.take(10), key = { "payment-${it.id}" }) { payment ->
-                    PaymentRow(payment)
+    ListScreen(
+        title = "Rentees",
+        onBack = onBack,
+        dock = { RoundAdd("Add rentee") { showAddDialog = true } }
+    ) {
+        item(key = "pending") { BigNumber("To collect", money(totalPending), "${money(collectedThisMonth)} collected this month") }
+        if (rentees.isEmpty()) {
+            item(key = "none") {
+                GroupSurface(modifier = Modifier.padding(top = 16.dp)) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text("No rentees yet", style = MaterialTheme.typography.bodyLarge)
+                        Note("Tap + to add someone who pays you rent.", Modifier.padding(top = 2.dp))
+                    }
                 }
             }
         }
+        items(rentees, key = { "rentee-${it.id}" }) { rentee ->
+            RenteeGroup(
+                rentee = rentee,
+                onPaid = { viewModel.setPaid(rentee, it) },
+                onClearDues = { clearingRentee = rentee },
+                onEdit = { editingRentee = rentee },
+                onDelete = { deletingRentee = rentee }
+            )
+        }
+        payments(payments.take(10))
     }
 
     if (showAddDialog) {
@@ -161,66 +125,29 @@ fun RenteesScreen(viewModel: RenteeViewModel) {
 }
 
 @Composable
-private fun RenteeCard(
-    rentee: Rentee,
-    onTogglePaid: () -> Unit,
-    onClearDues: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    rentee.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Row {
-                    IconButton(onClick = onEdit) {
-                        Icon(Icons.Filled.Edit, contentDescription = "Edit")
-                    }
-                    IconButton(onClick = onDelete) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Delete")
-                    }
-                }
+private fun RenteeGroup(rentee: Rentee, onPaid: (Boolean) -> Unit, onClearDues: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+    GroupSurface(modifier = Modifier.padding(top = 16.dp)) {
+        Row(modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(rentee.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Note("${money(rentee.monthlyRent)} a month")
             }
-            Text("Monthly rent: ${money(rentee.monthlyRent)}")
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Pending previous: ${money(rentee.pendingPrevious)}")
-                if (rentee.pendingPrevious > 0) {
-                    TextButton(onClick = onClearDues) { Text("Mark received") }
-                }
+            IconButton(onClick = onEdit) {
+                Icon(Icons.Outlined.Edit, contentDescription = "Edit ${rentee.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(
-                "Total pending: ${money(rentee.totalPending)}",
-                fontWeight = FontWeight.Bold,
-                color = readable(if (rentee.totalPending > 0) UnpaidRed else PaidGreen)
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("This month (tap to change):")
-                StatusPill(
-                    paid = rentee.currentMonthPaid,
-                    modifier = Modifier.clickable(onClick = onTogglePaid)
-                )
+            IconButton(onClick = onDelete) {
+                Icon(Icons.Outlined.Delete, contentDescription = "Delete ${rentee.name}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+        Hairline(Modifier.padding(start = 16.dp))
+        EitherOrRow("This month", yes = "Paid", no = "Not paid", isYes = rentee.currentMonthPaid, onChange = onPaid)
+        if (rentee.pendingPrevious > 0) {
+            Hairline(Modifier.padding(start = 16.dp))
+            ValueRow("Earlier months", money(rentee.pendingPrevious), detail = "Tap when it is received", onClickLabel = "Mark as received", onClick = onClearDues)
+        }
+        if (rentee.totalPending > 0) {
+            Hairline(Modifier.padding(start = 16.dp))
+            ValueRow("Still to pay", money(rentee.totalPending))
         }
     }
 }

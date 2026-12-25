@@ -1,22 +1,17 @@
 package com.tracker.app.ui.components
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,89 +64,13 @@ private val shortDayFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy", Local
 fun formatDay(day: LocalDate): String = day.format(dayFormatter)
 fun formatShortDay(day: LocalDate): String = day.format(shortDayFormatter)
 
-@Composable
-fun SummaryStatCard(
-    title: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    valueColor: Color = MaterialTheme.colorScheme.primary,
-    subtitle: String? = null,
-    onClick: (() -> Unit)? = null
-) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = title, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineMedium,
-                color = readable(valueColor),
-                modifier = Modifier.padding(top = 4.dp)
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = modifier.padding(top = 8.dp, bottom = 4.dp)
-    )
-}
-
-@Composable
-fun StatusPill(paid: Boolean, modifier: Modifier = Modifier) {
-    val bg = if (paid) PaidGreen else UnpaidRed
-    val label = if (paid) "Paid" else "Not Paid"
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(50),
-        colors = CardDefaults.cardColors(containerColor = bg)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = label, color = Color.White, style = MaterialTheme.typography.labelLarge)
-        }
-    }
-}
-
-@Composable
-fun PaymentRow(payment: Payment) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(payment.label, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    formatShortDay(LocalDate.ofEpochDay(payment.paidOnEpochDay)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Text(money(payment.amount), style = MaterialTheme.typography.titleMedium, color = readable(PaidGreen))
+/** The last payments as one group, newest first. Nothing at all if there are none. */
+fun LazyListScope.payments(payments: List<Payment>, trailing: (@Composable () -> Unit)? = null) {
+    if (payments.isEmpty()) return
+    item(key = "payments") { GroupTitle("Payment history", trailing = trailing) }
+    itemsIndexed(payments, key = { _, it -> "payment-${it.id}" }) { i, payment ->
+        GroupSurface(position = RowPosition(i, payments.size), lineStart = 16.dp) {
+            ValueRow(payment.label, money(payment.amount), detail = formatShortDay(LocalDate.ofEpochDay(payment.paidOnEpochDay)))
         }
     }
 }
@@ -178,15 +97,12 @@ fun NumberInputDialog(
         title = { Text(title) },
         text = {
             Column {
-                OutlinedTextField(
+                QuietField(
                     value = input,
                     onValueChange = { input = it },
-                    label = { Text(label) },
-                    singleLine = true,
+                    label = label,
                     isError = input.isNotEmpty() && !valid,
-                    supportingText = if (input.isNotEmpty() && !valid) {
-                        { Text("Enter a number, for example 62.5") }
-                    } else null,
+                    supporting = if (input.isNotEmpty() && !valid) "Enter a number, for example 62.5" else null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
                 if (option != null) {
@@ -211,7 +127,7 @@ fun NumberInputDialog(
             Button(onClick = { parsed?.let { onConfirm(it, optionChecked) } }, enabled = valid) { Text("Save") }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

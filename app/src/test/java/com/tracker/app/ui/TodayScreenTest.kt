@@ -151,8 +151,8 @@ class TodayScreenTest {
 
     @Test
     fun `short texts`() {
-        assertEquals("3 to do", progressText(open = 3, planned = 2))
-        assertEquals("All done", progressText(open = 0, planned = 2))
+        assertEquals("3\u00A0to\u00A0do", progressText(open = 3, planned = 2))
+        assertEquals("All\u00A0done", progressText(open = 0, planned = 2))
         assertNull(progressText(open = 0, planned = 0))
         assertEquals("Rs 1,200", formatMoney(1200.0, DEFAULT_CURRENCY))
     }

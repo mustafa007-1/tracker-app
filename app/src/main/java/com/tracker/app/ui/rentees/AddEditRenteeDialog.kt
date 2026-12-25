@@ -6,9 +6,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +21,7 @@ import com.tracker.app.data.Rentee
 import com.tracker.app.data.parseAmount
 import com.tracker.app.data.plainNumber
 import com.tracker.app.ui.components.LocalCurrency
+import com.tracker.app.ui.components.QuietField
 
 @Composable
 fun AddEditRenteeDialog(
@@ -45,28 +45,25 @@ fun AddEditRenteeDialog(
         title = { Text(if (existing == null) "Add Rentee" else "Edit Rentee") },
         text = {
             Column {
-                OutlinedTextField(
+                QuietField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Name") },
-                    singleLine = true,
+                    label = "Name",
                     keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Words)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
+                QuietField(
                     value = rent,
                     onValueChange = { rent = it },
-                    label = { Text("Monthly rent ($currency)") },
-                    singleLine = true,
+                    label = "Monthly rent ($currency)",
                     isError = rent.isNotEmpty() && !rentValid,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
+                QuietField(
                     value = pending,
                     onValueChange = { pending = it },
-                    label = { Text("Pending previous months ($currency)") },
-                    singleLine = true,
+                    label = "Pending previous months ($currency)",
                     isError = !pendingValid,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
@@ -79,7 +76,7 @@ fun AddEditRenteeDialog(
             ) { Text("Save") }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

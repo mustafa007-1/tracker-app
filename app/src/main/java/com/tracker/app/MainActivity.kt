@@ -41,8 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -58,6 +56,7 @@ import com.tracker.app.ui.PlanViewModel
 import com.tracker.app.ui.TrackerViewModelFactory
 import com.tracker.app.ui.assistant.AssistantScreen
 import com.tracker.app.ui.calendar.CalendarScreen
+import com.tracker.app.ui.components.CappedText
 import com.tracker.app.ui.components.LocalCurrency
 import com.tracker.app.ui.garage.GarageScreen
 import com.tracker.app.ui.milk.MilkScreen
@@ -118,9 +117,8 @@ class MainActivity : ComponentActivity() {
 /** Grows with the phone's text size, but only as far as "Assistant" fits into a fifth of the screen. */
 @Composable
 private fun TabLabel(text: String) {
-    val density = LocalDensity.current
     val room = (LocalConfiguration.current.screenWidthDp - 32) / 5f
-    CompositionLocalProvider(LocalDensity provides Density(density.density, minOf(density.fontScale, room / 54f))) {
+    CappedText(room / 54f) {
         Text(text, style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false)
     }
 }
@@ -191,10 +189,10 @@ private fun TrackerApp(app: TrackerApplication) {
                     composable(Tab.ASSISTANT.route) { AssistantScreen(viewModel(factory = factory)) }
                     composable(Tab.MONEY.route) { MoneyScreen(plan) }
                     composable(Tab.MORE.route) { MoreScreen(plan) { navController.navigate(it) { launchSingleTop = true } } }
-                    composable("milk") { MilkScreen(viewModel(factory = factory)) }
-                    composable("rentees") { RenteesScreen(viewModel(factory = factory)) }
-                    composable("garage") { GarageScreen(viewModel(factory = factory)) }
-                    composable("settings") { SettingsScreen(viewModel(factory = factory)) }
+                    composable("milk") { MilkScreen(viewModel(factory = factory), onBack = { navController.popBackStack() }) }
+                    composable("rentees") { RenteesScreen(viewModel(factory = factory), onBack = { navController.popBackStack() }) }
+                    composable("garage") { GarageScreen(viewModel(factory = factory), onBack = { navController.popBackStack() }) }
+                    composable("settings") { SettingsScreen(viewModel(factory = factory), onBack = { navController.popBackStack() }) }
                 }
             }
         }

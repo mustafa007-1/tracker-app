@@ -2,16 +2,14 @@ package com.tracker.app.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,11 +17,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.tracker.app.assistant.AiProvider
 import com.tracker.app.assistant.AiSettings
 import com.tracker.app.ui.components.ChipRow
+import com.tracker.app.ui.components.QuietField
 
 /** Connects the assistant to an AI model with the user's own key. [onSave] gets null if the key stays the same. */
 @Composable
@@ -49,33 +47,27 @@ fun AiDialog(current: AiSettings, onDismiss: () -> Unit, onSave: (AiSettings, ne
                     baseUrl = it.baseUrl
                     model = it.model
                 }
-                OutlinedTextField(
+                QuietField(
                     value = key,
                     onValueChange = { key = it },
-                    label = { Text(if (current.hasKey && sameService) "API key (saved, type to change)" else "API key") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    modifier = Modifier.fillMaxWidth()
+                    label = if (current.hasKey && sameService) "API key (saved, type to change)" else "API key",
+                    secret = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                 )
-                OutlinedTextField(
+                QuietField(
                     value = model,
                     onValueChange = { model = it },
-                    label = { Text("Model") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(autoCorrect = false),
-                    modifier = Modifier.fillMaxWidth()
+                    label = "Model",
+                    keyboardOptions = KeyboardOptions(autoCorrect = false)
                 )
                 if (provider == AiProvider.CUSTOM) {
-                    OutlinedTextField(
+                    QuietField(
                         value = baseUrl,
                         onValueChange = { baseUrl = it },
-                        label = { Text("Address (OpenAI format)") },
-                        placeholder = { Text("https://…/v1") },
+                        label = "Address (OpenAI format)",
+                        placeholder = "https://…/v1",
                         isError = baseUrl.isNotEmpty() && !urlValid,
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                        modifier = Modifier.fillMaxWidth()
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
                     )
                 }
                 Text(
@@ -99,6 +91,6 @@ fun AiDialog(current: AiSettings, onDismiss: () -> Unit, onSave: (AiSettings, ne
                 }
             ) { Text("Turn on") }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 }
