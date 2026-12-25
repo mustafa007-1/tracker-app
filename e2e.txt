@@ -1,0 +1,34 @@
+Performing Streamed Install
+Success
+
+PASS first start
+PASS assistant: save, change, ask
+PASS home
+PASS calendar
+PASS edit, delete, undo
+PASS money
+PASS milk: price, pay, undo
+PASS rentees: paid, not paid, dues
+PASS garage
+FAIL settings - not on screen: 'Cancel'. Seen: ['Pick any day milk was (or will be) taken. Milk days repeat every 2 days from it.', 'Select date', 'Dec 25, 2026', 'Switch to text input mode', 'December 2026', 'Switch to selecting a year', 'Change to previous month', 'Change to next month', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Tuesday, December 1, 2026', 'Wednesday, December 2, 2026', 'Thursday, December 3, 2026', 'Friday, December 4, 2026', 'Saturday, December 5, 2026', 'Sunday, December 6, 2026', 'Monday, December 7, 2026', 'Tuesday, December 8, 2026', 'Wednesday, December 9, 2026', 'Thursday, December 10, 2026', 'Friday, December 11, 2026', 'Saturday, December 12, 2026', 'Sunday, December 13, 2026', 'Monday, December 14, 2026', 'Tuesday, December 15, 2026', 'Wednesday, December 16, 2026', 'Thursday, December 17, 2026', 'Friday, December 18, 2026', 'Saturday, December 19, 2026', 'Sunday, December 20, 2026', 'Monday, December 21, 2026', 'Tuesday, December 22, 2026', 'Wednesday, December 23, 2026', 'Thursday, December 24, 2026', 'Today, Friday, December 25, 2026', 'Saturday, December 26, 2026', 'Sunday, December 27, 2026', 'Monday, December 28, 2026', 'Tuesday, December 29, 2026', 'Wednesday, December 30, 2026', 'Thursday, December 31, 2026']
+Traceback (most recent call last):
+  File "<string>", line 46, in step
+  File "/home/runner/work/tracker-app/tracker-app/lab/home.py", line 50, in settings
+    more("Settings"); shot("t_settings"); tap("Only on milk days"); time.sleep(.5); tap("Time"); time.sleep(1); shot("t_time"); tap("Cancel"); tap("First milk day"); time.sleep(1); shot("t_first"); tap("Cancel"); up(); shot("t_settings2"); tap("Currency symbol"); time.sleep(.6); shot("t_currency"); tap("PKR"); tap("Save"); time.sleep(1); tap("Back"); time.sleep(1); has("PKR 20,000"); more("Settings"); up(); tap("Currency symbol"); tap("Rs"); tap("Save"); time.sleep(.6); top(); tap("Online AI"); wait("API key"); shot("t_ai"); tap("Cancel"); tap("Back")
+                                                                                                                                                                                                      ~~~^^^^^^^^^^
+  File "<string>", line 33, in tap
+AssertionError: not on screen: 'Cancel'. Seen: ['Pick any day milk was (or will be) taken. Milk days repeat every 2 days from it.', 'Select date', 'Dec 25, 2026', 'Switch to text input mode', 'December 2026', 'Switch to selecting a year', 'Change to previous month', 'Change to next month', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Tuesday, December 1, 2026', 'Wednesday, December 2, 2026', 'Thursday, December 3, 2026', 'Friday, December 4, 2026', 'Saturday, December 5, 2026', 'Sunday, December 6, 2026', 'Monday, December 7, 2026', 'Tuesday, December 8, 2026', 'Wednesday, December 9, 2026', 'Thursday, December 10, 2026', 'Friday, December 11, 2026', 'Saturday, December 12, 2026', 'Sunday, December 13, 2026', 'Monday, December 14, 2026', 'Tuesday, December 15, 2026', 'Wednesday, December 16, 2026', 'Thursday, December 17, 2026', 'Friday, December 18, 2026', 'Saturday, December 19, 2026', 'Sunday, December 20, 2026', 'Monday, December 21, 2026', 'Tuesday, December 22, 2026', 'Wednesday, December 23, 2026', 'Thursday, December 24, 2026', 'Today, Friday, December 25, 2026', 'Saturday, December 26, 2026', 'Sunday, December 27, 2026', 'Monday, December 28, 2026', 'Tuesday, December 29, 2026', 'Wednesday, December 30, 2026', 'Thursday, December 31, 2026']
+
+crash log: 
+PASS data after restart
+PASS dark
+PASS 200% text
+PASS small phone
+crashes after tests: none
+PASS ad: prepare
+PASS ad: story
+PASS ad: light and dark
+PASS reminder rings, Done works
+{"home0": {"ask": [42, 1957, 869, 2094], "plus": [938, 1994, 1001, 2057], "gym": [53, 720, 179, 846]}, "as0": {"field": [42, 1947, 869, 2094]}, "as1": {"send": [938, 1989, 1001, 2052], "field": [42, 1947, 869, 2094]}, "as2": {"save": [252, 1632, 352, 1685]}, "as4": {"send": [938, 1989, 1001, 2052], "field": [42, 1947, 869, 2094]}, "as5": {"save": [252, 1632, 352, 1685]}, "home1": {"gym": [53, 720, 179, 846], "dawai": [189, 1357, 317, 1411]}, "home3": {"spent": [84, 1316, 427, 1370]}}
+crashes: none
+RESULT 17 passed, 1 failed
