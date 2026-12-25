@@ -1,0 +1,44 @@
+FAIL prepare - not on screen: 'Save'. Seen: ['Milk Tracker', 'This month', '2 L', "This month's bill", 'Rs 120', 'Total unpaid (carry-forward included)', 'Rs 120', '2 L since 25 Dec 2026', 'Mark as Paid', 'Price: Rs 60/L', 'Agla milk day: 27 Dec 2026, Sun · 2 L har visit', 'Skipped days (unpaid period)', 'Koi skipped day nahi hai.', 'Add skipped day', 'Today', 'Calendar', 'Assistant', 'Money', 'More']
+Traceback (most recent call last):
+  File "<string>", line 46, in step
+  File "/home/runner/work/tracker-app/tracker-app/lab/home.py", line 14, in first
+    tap("More"); tap("Milk"); tap("Price:", exact=False); replace_text("220"); hide(); shot("dbg_price"); [tapxy(n[3]) for n in nodes() if "npaid" in n[0] and n[0].startswith("Also")][:1]; tap("Save"); time.sleep(1); shot("dbg_milk"); sh("input keyevent 4"); time.sleep(1)
+                                                                                                                                                                                             ~~~^^^^^^^^
+  File "<string>", line 33, in tap
+AssertionError: not on screen: 'Save'. Seen: ['Milk Tracker', 'This month', '2 L', "This month's bill", 'Rs 120', 'Total unpaid (carry-forward included)', 'Rs 120', '2 L since 25 Dec 2026', 'Mark as Paid', 'Price: Rs 60/L', 'Agla milk day: 27 Dec 2026, Sun · 2 L har visit', 'Skipped days (unpaid period)', 'Koi skipped day nahi hai.', 'Add skipped day', 'Today', 'Calendar', 'Assistant', 'Money', 'More']
+
+crash log: 
+FAIL seed - not on screen: 'Save'. Seen: ['Today', 'Friday, 25 December', 'Aaj doodh laya?', 'Haan', 'Nahi', 'Plan', 'Nothing planned', 'Tap + to add a reminder, or type it in your own words.', 'Money', 'Spent this month', 'Rs 0', 'Bills to pay', 'Milk and garage', 'Rs 120', 'Ask the assistant', '“Kal 5 baje dawai yaad dilana”', 'Add reminder', 'Today', 'Calendar', 'Assistant', 'Money', 'More']
+Traceback (most recent call last):
+  File "<string>", line 46, in step
+  File "/home/runner/work/tracker-app/tracker-app/lab/home.py", line 20, in seed
+    for t in ["bijli ka bill 4200 diya", "grocery 6350", "lunch 850", "careem 640", "gym every day at 7pm", "call Ammi today at 8pm", "project meeting tomorrow from 3 to 4pm", "tuition every week on sunday at 5pm"]: ask(t, save=True)
+                                                                                                                                                                                                                        ~~~^^^^^^^^^^^^^^
+  File "<string>", line 57, in ask
+AssertionError: not on screen: 'Save'. Seen: ['Today', 'Friday, 25 December', 'Aaj doodh laya?', 'Haan', 'Nahi', 'Plan', 'Nothing planned', 'Tap + to add a reminder, or type it in your own words.', 'Money', 'Spent this month', 'Rs 0', 'Bills to pay', 'Milk and garage', 'Rs 120', 'Ask the assistant', '“Kal 5 baje dawai yaad dilana”', 'Add reminder', 'Today', 'Calendar', 'Assistant', 'Money', 'More']
+
+crash log: 
+FAIL story - not on screen: 'Save'. Seen: ['Assistant', 'Works offline, on this phone.', "Salam! What can I do for you?\n\nType or say it in your own words. For example:\n• Remind me to call Ali tomorrow at 5pm\n• Kal subah 9 baje dawai yaad dilana\n• Petrol 1200\n• What's on this week?\n• How much did I spend this month?\n• Am I free tomorrow?", "What's on today?", 'Is hafte ka plan', 'How much did I spend this month?', 'Type here', 'Speak', 'Send', 'Today', 'Calendar', 'Assistant', 'Money', 'More']
+Traceback (most recent call last):
+  File "<string>", line 46, in step
+  File "/home/runner/work/tracker-app/tracker-app/lab/home.py", line 28, in story
+    tap("Save", last=True); time.sleep(1); shot("as3")
+    ~~~^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 33, in tap
+AssertionError: not on screen: 'Save'. Seen: ['Assistant', 'Works offline, on this phone.', "Salam! What can I do for you?\n\nType or say it in your own words. For example:\n• Remind me to call Ali tomorrow at 5pm\n• Kal subah 9 baje dawai yaad dilana\n• Petrol 1200\n• What's on this week?\n• How much did I spend this month?\n• Am I free tomorrow?", "What's on today?", 'Is hafte ka plan', 'How much did I spend this month?', 'Type here', 'Speak', 'Send', 'Today', 'Calendar', 'Assistant', 'Money', 'More']
+
+crash log: 
+PASS dark
+FAIL ring - not on screen: 'Save'. Seen: ['Today', 'Friday, 25 December', 'Aaj doodh laya?', 'Haan', 'Nahi', 'Plan', 'Nothing planned', 'Tap + to add a reminder, or type it in your own words.', 'Money', 'Spent this month', 'Rs 0', 'Bills to pay', 'Milk and garage', 'Rs 120', 'Ask the assistant', '“Kal 5 baje dawai yaad dilana”', 'Add reminder', 'Today', 'Calendar', 'Assistant', 'Money', 'More']
+Traceback (most recent call last):
+  File "<string>", line 46, in step
+  File "/home/runner/work/tracker-app/tracker-app/lab/home.py", line 39, in ring
+    sh("am broadcast -a com.android.systemui.demo -e command exit"); ask("remind me in 2 minutes to call Ammi", save=True); sh("input keyevent 3"); t = time.time()
+                                                                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 57, in ask
+AssertionError: not on screen: 'Save'. Seen: ['Today', 'Friday, 25 December', 'Aaj doodh laya?', 'Haan', 'Nahi', 'Plan', 'Nothing planned', 'Tap + to add a reminder, or type it in your own words.', 'Money', 'Spent this month', 'Rs 0', 'Bills to pay', 'Milk and garage', 'Rs 120', 'Ask the assistant', '“Kal 5 baje dawai yaad dilana”', 'Add reminder', 'Today', 'Calendar', 'Assistant', 'Money', 'More']
+
+crash log: 
+{"home0": {"ask": [42, 1957, 869, 2094], "plus": [938, 1994, 1001, 2057], "gym": null, "nahi": [883, 444, 969, 491]}, "as0": {"field": [42, 1958, 807, 2105]}, "as1": {"send": [965, 2001, 1028, 2064], "field": [42, 1958, 807, 2105]}, "as2": {"save": null}}
+crashes: none
+RESULT 1 passed, 4 failed
