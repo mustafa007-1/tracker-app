@@ -1,0 +1,25 @@
+Performing Streamed Install
+Success
+ 
+Today | Friday, 25 December | Aaj doodh laya? | Haan | Nahi | Plan | Nothing planned | Tap + to add a reminder, or type it in your own words. | Money | Spent this month | Rs 0 | Bills to pay | Milk and garage | Rs 120 | Ask the assistant | “Kal 5 baje dawai yaad dilana” | Add reminder | Today | Calendar | Assistant | Money | More
+PASS first start
+Today | Friday, 25 December · 3 to do | Aaj doodh laya? | Haan | Nahi | Plan | Done: Gym | Gym | 7:00 PM · Every day | Done: Call bank | Call bank | 9:00 PM | Done: Dawai | Dawai | 9:00 PM | “Call bank” and “Dawai” are at the same time. | Next days | Sat | 26 | Project meeting | 3:00 PM – 4:00 PM | Sun | 27 | Tuition | 5:00 PM · Every week | Mon | 28 | Pay fees | 10:00 AM | Money | Spent this month | Rs 8,600 | Ask the assistant | “Kal 5 baje dawai yaad dilana” | Add reminder | Today | Calendar | Assistant | Money | More
+PASS seed
+PASS add with plus
+PASS done
+PASS long press, delete, undo
+PASS milk
+Done: Call bank | Call bank | 9:00 PM | Done: Dawai | Dawai | 9:00 PM | “Call bank” and “Dawai” are at the same time. | Next days | Sat | 26 | Project meeting | 3:00 PM – 4:00 PM | Sun | 27 | Tuition | 5:00 PM · Every week | Mon | 28 | Pay fees | 10:00 AM | Money | Spent this month | Rs 8,600 | Rs 21,400 of your budget is left, about Rs 3,057 a day. | Bills to pay | Milk and garage | Rs 120 | Rent to collect | 1 of 1 rentees | Rs 20,000 | Ask the assistant | “Kal 5 baje dawai yaad dilana” | Add reminder | Today | Calendar | Assistant | Money | More
+PASS budget
+PASS other screens
+PASS dark
+Mon Dec 28 10:00:01 UTC 2026
+
+Today | Monday, 28 December · 6 to do | Overdue | Done: Call Ali | Call Ali | Was due Fri 25 Dec | Done: Dawai | Dawai | Was due Fri 25 Dec | Done: Call bank | Call bank | Was due Fri 25 Dec | Done: Project meeting | Project meeting | Was due Sat 26 Dec | Plan | Done: Pay fees | Pay fees | 10:00 AM | Done: Gym | Gym | 7:00 PM · Every day | Next days | Sun | 3 | Tuition | 5:00 PM · Every week | Money | Ask the assistant | “Kal 5 baje dawai yaad dilana” | Add reminder | Today | Calendar | Assistant | Money | More
+PASS overdue and undo
+PASS font 200%
+PASS small phone 320dp
+PASS landscape
+PASS rtl
+crashes: none
+RESULT 14 passed, 0 failed
