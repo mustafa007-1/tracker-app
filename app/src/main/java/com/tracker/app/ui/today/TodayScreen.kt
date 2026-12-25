@@ -1,168 +1,206 @@
 package com.tracker.app.ui.today
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.tracker.app.assistant.dayName
 import com.tracker.app.assistant.timeText
 import com.tracker.app.data.Agenda
 import com.tracker.app.data.AgendaItem
-import com.tracker.app.data.MilkSummary
 import com.tracker.app.data.Reminder
 import com.tracker.app.data.ReminderMath
+import com.tracker.app.data.Repeat
 import com.tracker.app.ui.PlanState
 import com.tracker.app.ui.PlanViewModel
-import com.tracker.app.ui.components.AgendaRow
-import com.tracker.app.ui.components.PaidGreen
 import com.tracker.app.ui.components.ReminderDialog
-import com.tracker.app.ui.components.SectionHeader
-import com.tracker.app.ui.components.SummaryStatCard
-import com.tracker.app.ui.components.UnpaidRed
-import com.tracker.app.ui.components.formatDay
-import com.tracker.app.ui.components.money
-import com.tracker.app.ui.components.readable
+import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 @Composable
 fun TodayScreen(viewModel: PlanViewModel, onAsk: () -> Unit, onMoney: () -> Unit, onBills: () -> Unit) {
     val state by viewModel.state.collectAsState()
-    var editing by remember { mutableStateOf<Reminder?>(null) }
+    TodayContent(
+        state = state,
+        actions = TodayActions(
+            ask = onAsk,
+            money = onMoney,
+            bills = onBills,
+            save = viewModel::saveReminder,
+            delete = viewModel::deleteReminder,
+            setDone = viewModel::setDone,
+            setMilkTaken = viewModel::setMilkTaken
+        )
+    )
+}
 
-    if (state.loading) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        return
-    }
+/** Everything a tap on this screen can do. Without a view model, the screen can be tested by itself. */
+class TodayActions(
+    val ask: () -> Unit = {},
+    val money: () -> Unit = {},
+    val bills: () -> Unit = {},
+    val save: (Reminder) -> Unit = {},
+    val delete: (id: Long) -> Unit = {},
+    val setDone: (id: Long, day: LocalDate, done: Boolean) -> Unit = { _, _, _ -> },
+    val setMilkTaken: (day: LocalDate, taken: Boolean) -> Unit = { _, _ -> }
+)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun TodayContent(state: PlanState, actions: TodayActions) {
+    var editing by remember { mutableStateOf<Reminder?>(null) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val list = rememberLazyListState()
 
     val today = state.today
-    val items = Agenda.forDay(today, state.reminders) // the milk has its own card
-    val overdue = state.reminders.filter { ReminderMath.isOverdue(it, today) }
-    val clashes = Agenda.conflicts(items)
-    val next = (1L..7L).map(today::plusDays).flatMap { state.snapshot.agenda(it) }.filter { it.reminder != null && !it.done }.take(3)
+    val plan = remember(state) { Agenda.forDay(today, state.reminders) } // the milk has its own row
+    val overdue = remember(state) { state.reminders.filter { ReminderMath.isOverdue(it, today) } }
+    val clash = remember(plan) { Agenda.conflicts(plan).firstOrNull() }
+    val upcoming = remember(state) { Agenda.upcoming(today, state.reminders) }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item {
-            Text("Today", style = MaterialTheme.typography.headlineMedium)
-            Text(formatDay(today), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    /** What was just done leaves the list, so it can be taken back for a few seconds. */
+    fun offerUndo(message: String, undo: () -> Unit) {
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            if (snackbar.showSnackbar(message, "Undo", duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) undo()
         }
-        item { AskCard(onAsk) }
+    }
 
-        state.milk?.takeIf { it.todayIsMilkDay }?.let { milk ->
-            item { MilkTodayCard(milk) { viewModel.setMilkTaken(milk.today, it) } }
-        }
+    fun finish(reminder: Reminder, day: LocalDate) {
+        actions.setDone(reminder.id, day, true)
+        offerUndo("“${reminder.title}” is done") { actions.setDone(reminder.id, day, false) }
+    }
 
-        if (overdue.isNotEmpty()) {
-            item { SectionHeader("Still open") }
-            items(overdue, key = { "late-${it.id}" }) { r ->
-                AgendaRow(
-                    AgendaItem(r.startDay, r.title, r.minuteOfDay, reminder = r),
-                    detail = "Was due ${dayName(r.startDay, today)}",
-                    late = true,
-                    onDone = { viewModel.setDone(r.id, r.startDay, it) },
-                    onOpen = { editing = r }
-                )
+    fun delete(reminder: Reminder) {
+        actions.delete(reminder.id)
+        offerUndo("“${reminder.title}” was deleted") { actions.save(reminder) }
+    }
+
+    // The small title takes over once the large one has scrolled away.
+    val titleHeight = with(LocalDensity.current) { 56.dp.toPx() }
+    val collapsed by remember(titleHeight) {
+        derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > titleHeight }
+    }
+
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            state = list,
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 112.dp)
+        ) {
+            item(key = "title") {
+                val open = overdue.size + plan.count { !it.done }
+                LargeTitle(today, if (state.loading) null else progressText(open, plan.size))
             }
-        }
+            if (state.loading) return@LazyColumn // the phone's own data is there in a moment, no spinner needed
 
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionHeader("Plan", modifier = Modifier.weight(1f))
-                TextButton(onClick = { editing = Reminder(title = "", startEpochDay = today.toEpochDay()) }) {
-                    Icon(Icons.Filled.Add, contentDescription = null)
-                    Text("Add")
-                }
+            state.milk?.takeIf { it.todayIsMilkDay }?.let { milk ->
+                item(key = "milk") { MilkQuestion(taken = !milk.todayIsSkipped) { actions.setMilkTaken(milk.today, it) } }
             }
-        }
-        if (items.isEmpty()) item { Text("Nothing planned. Enjoy your day!", style = MaterialTheme.typography.bodyMedium) }
-        items(items, key = { "today-${it.reminder?.id}" }) { item ->
-            AgendaRow(item, onDone = { done -> item.reminder?.let { viewModel.setDone(it.id, today, done) } }, onOpen = { editing = item.reminder })
-        }
-        clashes.firstOrNull()?.let { (a, b) ->
-            item {
-                Text(
-                    "“${a.title}” and “${b.title}” are at the same time.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = readable(UnpaidRed)
-                )
-            }
-        }
 
-        if (next.isNotEmpty()) {
-            item { SectionHeader("Next days") }
-            items(next, key = { "next-${it.day}-${it.reminder?.id}" }) { item ->
-                AgendaRow(
-                    item,
-                    detail = "${dayName(item.day, today).replaceFirstChar(Char::uppercase)}, ${timeText(item)}",
-                    onDone = { done -> item.reminder?.let { viewModel.setDone(it.id, item.day, done) } },
-                    onOpen = { editing = item.reminder }
-                )
-            }
-        }
-
-        item { SectionHeader("Money") }
-        item { SpentCard(state, onMoney) }
-        if (state.billsPending > 0 || state.rentees.any { it.totalPending > 0 }) {
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SummaryStatCard(
-                        title = "Bills to pay",
-                        value = money(state.billsPending),
-                        valueColor = if (state.billsPending > 0) UnpaidRed else PaidGreen,
-                        subtitle = "Milk and garage",
-                        modifier = Modifier.weight(1f),
-                        onClick = onBills
-                    )
-                    SummaryStatCard(
-                        title = "Rent to collect",
-                        value = money(state.rentees.sumOf { it.totalPending }),
-                        subtitle = "${state.rentees.count { it.totalPending > 0 }} of ${state.rentees.size} rentees",
-                        modifier = Modifier.weight(1f),
-                        onClick = onBills
+            if (overdue.isNotEmpty()) {
+                item(key = "overdue") { GroupTitle("Overdue", Modifier.animateItemPlacement()) }
+                itemsIndexed(overdue, key = { _, r -> "late-${r.id}" }) { i, r ->
+                    PlanRow(
+                        item = AgendaItem(r.startDay, r.title, r.minuteOfDay, r.durationMinutes, reminder = r),
+                        reminder = r,
+                        detail = "Was due ${dayName(r.startDay, today)}",
+                        late = true,
+                        position = RowPosition(i, overdue.size),
+                        onDone = { finish(r, r.startDay) },
+                        onOpen = { editing = r },
+                        onDelete = { delete(r) },
+                        modifier = Modifier.animateItemPlacement()
                     )
                 }
             }
+
+            item(key = "plan") { GroupTitle("Plan", Modifier.animateItemPlacement()) }
+            if (plan.isEmpty()) item(key = "nothing") { NothingPlanned(Modifier.animateItemPlacement()) }
+            itemsIndexed(plan, key = { _, it -> "today-${it.reminder?.id}" }) { i, item ->
+                val reminder = item.reminder ?: return@itemsIndexed
+                PlanRow(
+                    item = item,
+                    reminder = reminder,
+                    detail = withRepeat(timeText(item), reminder),
+                    position = RowPosition(i, plan.size + if (clash != null) 1 else 0),
+                    onDone = { actions.setDone(reminder.id, today, it) },
+                    onOpen = { editing = reminder },
+                    onDelete = { delete(reminder) },
+                    modifier = Modifier.animateItemPlacement()
+                )
+            }
+            clash?.let { (a, b) ->
+                item(key = "clash") {
+                    ClashNote("“${a.title}” and “${b.title}” are at the same time.", Modifier.animateItemPlacement())
+                }
+            }
+
+            if (upcoming.isNotEmpty()) {
+                item(key = "upcoming") { GroupTitle("Next days", Modifier.animateItemPlacement()) }
+                itemsIndexed(upcoming, key = { _, it -> "next-${it.day}-${it.reminder?.id}" }) { i, item ->
+                    val reminder = item.reminder ?: return@itemsIndexed
+                    PlanRow(
+                        item = item,
+                        reminder = reminder,
+                        detail = withRepeat(timeText(item), reminder),
+                        position = RowPosition(i, upcoming.size),
+                        showDay = true,
+                        // Finishing a later day of a repeating reminder would also finish today's.
+                        onDone = if (reminder.repeat == Repeat.NONE) ({ finish(reminder, item.day) }) else null,
+                        onOpen = { editing = reminder },
+                        onDelete = { delete(reminder) },
+                        modifier = Modifier.animateItemPlacement()
+                    )
+                }
+            }
+
+            item(key = "money") { GroupTitle("Money", Modifier.animateItemPlacement()) }
+            item(key = "spent") { MoneyGroup(state, onMoney = actions.money, onBills = actions.bills, modifier = Modifier.animateItemPlacement()) }
         }
+
+        AnimatedVisibility(visible = collapsed, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxWidth()) { SmallTitle() }
+
+        QuickAdd(
+            onAsk = actions.ask,
+            onAdd = { editing = Reminder(title = "", startEpochDay = today.toEpochDay()) },
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
+        SnackbarHost(
+            hostState = snackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .widthIn(max = 640.dp)
+                .padding(bottom = 80.dp)
+        )
     }
 
     editing?.let { reminder ->
@@ -170,12 +208,12 @@ fun TodayScreen(viewModel: PlanViewModel, onAsk: () -> Unit, onMoney: () -> Unit
             initial = reminder,
             onDismiss = { editing = null },
             onSave = {
-                viewModel.saveReminder(it)
+                actions.save(it)
                 editing = null
             },
             onDelete = if (reminder.id == 0L) null else {
                 {
-                    viewModel.deleteReminder(reminder.id)
+                    delete(reminder)
                     editing = null
                 }
             }
@@ -183,99 +221,12 @@ fun TodayScreen(viewModel: PlanViewModel, onAsk: () -> Unit, onMoney: () -> Unit
     }
 }
 
-@Composable
-private fun AskCard(onAsk: () -> Unit) {
-    Card(
-        onClick = onAsk,
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Icon(Icons.Filled.AutoAwesome, contentDescription = null)
-            Text("“Kal 5 baje dawai yaad dilana”", style = MaterialTheme.typography.bodyLarge)
-        }
-    }
+/** "3 to do", or null when there is nothing to say. */
+fun progressText(open: Int, planned: Int): String? = when {
+    open > 0 -> "$open to do"
+    planned > 0 -> "All done"
+    else -> null
 }
 
-@Composable
-private fun SpentCard(state: PlanState, onClick: () -> Unit) {
-    Card(onClick = onClick, shape = RoundedCornerShape(16.dp)) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text("Spent this month", style = MaterialTheme.typography.bodyMedium)
-            Text(money(state.spentThisMonth), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-            if (state.budget > 0) BudgetBar(state.spentThisMonth, state.budget)
-            state.budgetNote?.let {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
-@Composable
-fun BudgetBar(spent: Double, budget: Double) {
-    LinearProgressIndicator(
-        progress = { (spent / budget).coerceIn(0.0, 1.0).toFloat() },
-        color = if (spent > budget) readable(UnpaidRed) else MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(8.dp)
-    )
-}
-
-@Composable
-private fun MilkTodayCard(summary: MilkSummary, onAnswer: (taken: Boolean) -> Unit) {
-    Card(shape = RoundedCornerShape(20.dp)) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text("Aaj doodh laya?", style = MaterialTheme.typography.titleLarge)
-            Text(
-                text = if (summary.todayIsSkipped) "Aaj: Skip kiya gaya ✗" else "Aaj: Doodh liya ✓",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ChoiceButton("Haan", Icons.Filled.Check, PaidGreen, !summary.todayIsSkipped, { onAnswer(true) }, Modifier.weight(1f))
-                ChoiceButton("Nahi", Icons.Filled.Close, UnpaidRed, summary.todayIsSkipped, { onAnswer(false) }, Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-/** Filled when selected, outlined otherwise, so today's answer is visible at a glance. */
-@Composable
-private fun ChoiceButton(label: String, icon: ImageVector, color: Color, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val content: @Composable () -> Unit = {
-        Icon(icon, contentDescription = null)
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge)
-    }
-    if (selected) {
-        Button(
-            onClick = onClick,
-            modifier = modifier.height(52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Color.White)
-        ) { content() }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            modifier = modifier.height(52.dp),
-            border = BorderStroke(1.dp, readable(color)),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = readable(color))
-        ) { content() }
-    }
-}
+private fun withRepeat(time: String, reminder: Reminder): String =
+    if (reminder.repeat == Repeat.NONE) time else "$time · ${reminder.repeat.label}"

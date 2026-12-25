@@ -90,11 +90,13 @@ dependencies {
     implementation 'androidx.datastore:datastore-preferences:1.1.1'
 
     debugImplementation 'androidx.compose.ui:ui-tooling'
+    debugImplementation 'androidx.compose.ui:ui-test-manifest' // an empty activity for the screen tests
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303' // the real one, Android's is empty in unit tests
     testImplementation 'org.robolectric:robolectric:4.13'
     testImplementation 'androidx.test:core-ktx:1.6.1'
+    testImplementation 'androidx.compose.ui:ui-test-junit4'
 
     androidTestImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test:runner:1.6.2'

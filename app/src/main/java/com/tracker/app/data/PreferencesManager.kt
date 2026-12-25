@@ -143,7 +143,7 @@ class PreferencesManager(private val store: DataStore<Preferences>) {
     // ---------- Display ----------
 
     val currencySymbol: Flow<String> =
-        store.data.map { it[Keys.CURRENCY] ?: "₹" }.distinctUntilChanged()
+        store.data.map { it[Keys.CURRENCY] ?: DEFAULT_CURRENCY }.distinctUntilChanged()
 
     suspend fun setCurrencySymbol(value: String) {
         store.edit { it[Keys.CURRENCY] = value }

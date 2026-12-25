@@ -57,21 +57,3 @@ def ask(t, save=False, name=None):
         tap("Save", last=True)
         if name: shot(name + "_saved")
 
-
-t0 = time.time(); r = subprocess.run("./gradlew connectedDebugAndroidTest --console=plain 2>&1 | tail -12", shell=True, capture_output=True, text=True); say("ON ANDROID 8:", round(time.time() - t0), "s", r.stdout[-700:])
-say("sdk", sh("getprop ro.build.version.sdk"))
-def start(): r = adb("install", "-r", "-g", "app/build/outputs/apk/debug/app-debug.apk"); say(r.stdout.decode()[-200:], r.stderr.decode()[-300:]); launch(); wait("Plan", s=60); shot("a8_today")
-step("start", start)
-step("expense", lambda: ask("petrol 1200", save=True, name="a8_expense"))
-step("reminder", lambda: ask("kal shaam 5 baje dawai yaad dilana", save=True, name="a8_urdu") or wait("Dawai"))
-step("money", lambda: (tap("Money", last=True), wait("Transport"), shot("a8_money")))
-step("calendar", lambda: (tap("Calendar"), wait("Add reminder"), shot("a8_calendar")))
-def ring():
-    ask("remind me in 2 minutes to drink water", save=True); sh("input keyevent 3"); t = time.time(); seen = False
-    while time.time() - t < 200 and not seen: time.sleep(3); seen = "Drink water" in sh("dumpsys notification --noredact")
-    say("rang after", round(time.time() - t), "s"); assert seen, "no notification"
-step("reminder rings", ring)
-def restart(): sh("am force-stop com.tracker.app"); launch(); tap("Money", last=True); wait("Transport")
-step("data after restart", restart)
-step("settings", lambda: (tap("More"), tap("Settings"), time.sleep(1), shot("a8_settings")))
-c = crash(); say("crashes:", c[-2500:] if "com.tracker.app" in c else "none"); say(f"RESULT {ok} passed, {bad} failed")

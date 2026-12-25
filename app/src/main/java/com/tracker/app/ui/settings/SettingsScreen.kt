@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.tracker.app.BuildConfig
+import com.tracker.app.data.DEFAULT_CURRENCY
 import com.tracker.app.ui.components.ConfirmDialog
 import com.tracker.app.ui.components.NumberInputDialog
 import com.tracker.app.ui.components.SectionHeader
@@ -421,7 +422,7 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onCheck
 @Composable
 private fun CurrencyDialog(current: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var input by remember { mutableStateOf(current) }
-    val presets = listOf("₹", "Rs ", "PKR ", "$")
+    val presets = listOf(DEFAULT_CURRENCY, "PKR ", "₹", "$")
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Currency symbol") },

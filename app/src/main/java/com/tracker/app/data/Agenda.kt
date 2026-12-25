@@ -31,6 +31,16 @@ object Agenda {
         return (milk + own).sortedWith(compareBy({ it.minuteOfDay ?: -1 }, { it.title }))
     }
 
+    /**
+     * The next [limit] open reminders in the week after [today], each one once. Daily ones are left out
+     * after their first day: they are in every day's plan and would hide everything else.
+     */
+    fun upcoming(today: LocalDate, reminders: List<Reminder>, limit: Int = 3): List<AgendaItem> =
+        (1L..7L).flatMap { forDay(today.plusDays(it), reminders) }
+            .filter { !it.done && (it.reminder?.repeat != Repeat.DAILY || it.reminder?.startDay == it.day) }
+            .distinctBy { it.reminder?.id }
+            .take(limit)
+
     /** Pairs of open items that overlap. Reminders without a duration clash only at the same minute. */
     fun conflicts(items: List<AgendaItem>): List<Pair<AgendaItem, AgendaItem>> {
         val timed = items.filter { it.minuteOfDay != null && !it.done }.sortedBy { it.minuteOfDay }
