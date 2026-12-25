@@ -23,6 +23,7 @@ Type or say *"kal shaam 5 baje dawai yaad dilana"* or *"petrol 1200"*. The app s
 - [What it does](#what-it-does)
 - [Features](#features)
 - [What the assistant understands](#what-the-assistant-understands)
+- [What changed in version 2.1.1](#what-changed-in-version-211)
 - [What changed in version 2.1](#what-changed-in-version-21)
 - [What changed in version 2.0](#what-changed-in-version-20)
 - [System architecture](#system-architecture)
@@ -85,6 +86,20 @@ Type or say *"kal shaam 5 baje dawai yaad dilana"* or *"petrol 1200"*. The app s
 | `Am I free tomorrow?` | Free hours between 9 AM and 9 PM |
 
 *Kal* means both yesterday and tomorrow. The app decides by the subject: money was spent yesterday, a reminder is for tomorrow. The card always shows the full date, so you can check it before you save.
+
+---
+
+## What changed in version 2.1.1
+
+The assistant now reads sentences with [Roman Urdu Parser](https://github.com/mustafa007-1/roman-urdu-parser), an open-source library that began in this app.
+
+| Sentence | Version 2.1 | Now |
+|---|---|---|
+| `kal shaam 5 se 7 baje class` | 5 to 7 in the morning | 5 to 7 in the evening |
+| `last monday` | Next Monday | Last Monday |
+| `kal paanch baje`, `kal dhai baje` | Not understood | 5:00 pm, 2:30 pm |
+| `agle mahine ki 5 ko` | Not understood | The 5th of next month |
+| `petrol dhai hazar` | Not understood | Rs 2,500 |
 
 ---
 
@@ -209,7 +224,7 @@ app/src/main/java/com/tracker/app/
 ├── data/                 database, settings, backup and all calculations
 ├── notification/         milk reminder, own reminders, restart of the phone
 └── ui/                   one folder per screen, shared components, theme
-app/src/test/             93 tests
+app/src/test/             96 tests
 .github/workflows/        tests, code check and APK on every push to main
 ```
 
@@ -286,15 +301,15 @@ To sign on your own computer, put `tracker-release-key.jks` in the project folde
 
 | Area | What is checked | Tests |
 |---|---|---|
-| Assistant | Dates and times in two languages, expenses, questions, 10,000 random sentences | 32 |
+| Assistant | Dates and times in two languages, expenses, questions, 10,000 random sentences | 35 |
 | Online AI | Reading answers, refusing nonsense, error messages, what is sent | 7 |
 | Money and milk | Prices, schedule changes, rent carry-over, forecast | 26 |
 | Database | Payments, double taps, backup and restore, updates from versions 1 and 2 | 15 |
 | Reminders | Ringing once, missed, done and snoozed | 4 |
 | Today screen | Done, undo, the menu, milk, empty days, what "Next days" shows | 9 |
-| **Total** | | **93** |
+| **Total** | | **96** |
 
-The assistant's 39 tests also run on Android 8 and Android 14 emulators on GitHub, because Android reads some text patterns differently from Java. That test exists for a reason: it found a crash that the 84 tests of that time had missed.
+The assistant's 42 tests also run on Android 8 and Android 14 emulators on GitHub, because Android reads some text patterns differently from Java. That test exists for a reason: it found a crash that the 84 tests of that time had missed.
 
 Version 2.1 was also used on an Android 14 emulator by a script that types and taps through every screen: adding, changing, deleting and undoing, payments, dark mode, 200% text size and a small phone. It also waited for a real notification. It was not tried on a physical phone.
 

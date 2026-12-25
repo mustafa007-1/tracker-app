@@ -3,6 +3,7 @@ package com.tracker.app.assistant
 import com.tracker.app.data.ExpenseCategory
 import com.tracker.app.data.MAX_AMOUNT
 import com.tracker.app.data.Repeat
+import romanurdu.AmountParser
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -23,12 +24,6 @@ object CommandParser {
     private const val CHANGE = "delete|remove|cancel|move|reschedule|postpone|change|edit|hatao|hata do|khatam"
     private const val ASK = "how much|how many|kitna|kitne|kitni|total|show|what|what's|whats|which|who|when|list|kya|kaun|kis|kab|batao|bata|dikhao|hisab|hisaab"
     private const val MONEY_WORDS = "spend|spent|spending|expense|expenses|kharch|kharcha|kharche"
-    private const val CURRENCY = """rs\.?|pkr|rupees|rupee|rupay|rupaye|rupe|₹|\$|/-"""
-
-    private val amount = Regex(
-        """(?<![\w.:/-])(rs\.?|pkr|₹|\$)?\s?(\d{1,3}(?:,\d{2,3})+|\d+)(\.\d{1,2})?\s?(k|hazar|hazaar|lakh|lac)?(?:\s?($CURRENCY))?(?![\w:]|/\d|-\d)""",
-        RegexOption.IGNORE_CASE
-    )
 
     fun parse(sentence: String, now: LocalDateTime): Command {
         val text = sentence.trim().replace('’', '\'')
@@ -107,25 +102,18 @@ object CommandParser {
         if (text.has("$REMIND|received|every|har|got paid|mila|mili|mile|wasool")) return null
         val spent = text.has(SPENT)
         val whenFound = WhenParser.parse(text, now, past = true)
-        val found = amount.findAll(whenFound.rest).maxByOrNull { if (it.groupValues[1].isNotEmpty() || it.groupValues[5].isNotEmpty()) 2 else 1 }
-            ?: return null
-        val (before, whole, decimals, unit, after) = found.destructured
-        val currency = before.isNotEmpty() || after.isNotEmpty()
+        val found = AmountParser.parse(whenFound.rest) ?: return null
+        val currency = found.hasCurrency
         val today = now.toLocalDate()
         val future = !spent && !currency && (whenFound.minuteOfDay != null || whenFound.repeat != Repeat.NONE || text.has(EVENT) ||
             text.has("tomorrow|next|$TO_DO") || Regex("^(?:pay|buy|get|submit|send)\\b", RegexOption.IGNORE_CASE).containsMatchIn(text) && whenFound.date != null)
         if (future || whenFound.repeat != Repeat.NONE) return null
 
-        val factor = when (unit.lowercase()) {
-            "k", "hazar", "hazaar" -> 1_000.0
-            "lakh", "lac" -> 100_000.0
-            else -> 1.0
-        }
-        val value = (whole.replace(",", "") + decimals).toDouble() * factor
-        if (value <= 0 || value > MAX_AMOUNT) return null
+        val value = found.value.toDouble()
+        if (value > MAX_AMOUNT) return null
 
         val note = WhenParser.tidy(
-            whenFound.rest.removeRange(found.range)
+            found.rest
                 .replace(Regex("""\b(?:$SPENT|i|maine|mene|mein ne|add|an?|the|of|for|on|rs|pkr|rupees|rupay|rupaye|ka|ki|ke|ko|par|pe|mein|hue|hua|hui|please|of)\b""", RegexOption.IGNORE_CASE), " ")
         )
         if (!spent && !currency && note.split(" ").size > 5) return null // a long sentence with a number in it
