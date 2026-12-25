@@ -1,29 +1,22 @@
 package com.tracker.app.ui.calendar
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,17 +35,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.tracker.app.data.Agenda
 import com.tracker.app.data.MoneyMath
 import com.tracker.app.data.Reminder
+import com.tracker.app.data.Repeat
 import com.tracker.app.ui.PlanState
 import com.tracker.app.ui.PlanViewModel
-import com.tracker.app.ui.components.AgendaRow
+import com.tracker.app.ui.components.ClashNote
+import com.tracker.app.ui.components.GroupSurface
+import com.tracker.app.ui.components.GroupTitle
+import com.tracker.app.ui.components.ListScreen
+import com.tracker.app.ui.components.MonthArrows
+import com.tracker.app.ui.components.Note
 import com.tracker.app.ui.components.PaidGreen
+import com.tracker.app.ui.components.PlanRow
 import com.tracker.app.ui.components.ReminderDialog
-import com.tracker.app.ui.components.SectionHeader
+import com.tracker.app.ui.components.RoundAdd
+import com.tracker.app.ui.components.RowPosition
+import com.tracker.app.ui.components.ValueRow
 import com.tracker.app.ui.components.formatDay
 import com.tracker.app.ui.components.money
+import com.tracker.app.ui.components.planDetail
 import com.tracker.app.ui.components.readable
+import com.tracker.app.ui.components.rememberUndo
+import com.tracker.app.ui.theme.tabular
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -60,71 +66,88 @@ import java.util.Locale
 
 private val monthFormat = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
 
+private val dayTitle = DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH)
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CalendarScreen(viewModel: PlanViewModel) {
     val state by viewModel.state.collectAsState()
     var selectedEpoch by rememberSaveable { mutableStateOf(LocalDate.now().toEpochDay()) }
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var editing by remember { mutableStateOf<Reminder?>(null) }
+    val undo = rememberUndo()
 
     val selected = LocalDate.ofEpochDay(selectedEpoch)
     val month = YearMonth.parse(monthText)
     val items = state.snapshot.agenda(selected)
+    val clash = Agenda.conflicts(items).firstOrNull()
     val spent = MoneyMath.between(state.spending, selected, selected).sumOf { it.amount }
 
-    Scaffold(
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { editing = Reminder(title = "", startEpochDay = selectedEpoch) },
-                icon = { Icon(Icons.Filled.Add, contentDescription = "Add reminder") }, // the text is not read out
-                text = { Text("Add") }
-            )
+    fun delete(reminder: Reminder) {
+        viewModel.deleteReminder(reminder.id)
+        undo.offer("“${reminder.title}” was deleted") { viewModel.saveReminder(reminder) }
+    }
+
+    ListScreen(
+        title = month.format(monthFormat),
+        trailing = { MonthArrows({ monthText = month.minusMonths(1).toString() }, { monthText = month.plusMonths(1).toString() }) },
+        dock = { RoundAdd("Add reminder") { editing = Reminder(title = "", startEpochDay = selectedEpoch) } },
+        snackbar = undo.snackbar
+    ) {
+        item(key = "month") {
+            GroupSurface {
+                Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)) {
+                    MonthGrid(month, selected, state) { selectedEpoch = it.toEpochDay() }
+                    Row(
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Dot(MaterialTheme.colorScheme.primary)
+                        Note("Reminder")
+                        Dot(readable(PaidGreen), Modifier.padding(start = 12.dp))
+                        Note("Milk day")
+                        Box(Modifier.weight(1f))
+                        if (selected != state.today || month != YearMonth.from(state.today)) {
+                            TextButton(onClick = {
+                                selectedEpoch = state.today.toEpochDay()
+                                monthText = YearMonth.from(state.today).toString()
+                            }) { Text("Today") }
+                        }
+                    }
+                }
+            }
         }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(month.format(monthFormat), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { monthText = month.minusMonths(1).toString() }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous month")
-                    }
-                    IconButton(onClick = { monthText = month.plusMonths(1).toString() }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next month")
-                    }
-                }
+        item(key = "day") { GroupTitle(selected.format(dayTitle)) }
+        if (items.isEmpty()) {
+            item(key = "nothing") {
+                GroupSurface { Text("Nothing planned", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp)) }
             }
-            item { MonthGrid(month, selected, state) { selectedEpoch = it.toEpochDay() } }
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Dot(MaterialTheme.colorScheme.primary)
-                    Text("Reminder", style = MaterialTheme.typography.bodySmall)
-                    Dot(readable(PaidGreen), Modifier.padding(start = 12.dp))
-                    Text("Milk day", style = MaterialTheme.typography.bodySmall)
-                    Box(Modifier.weight(1f))
-                    if (selected != state.today || month != YearMonth.from(state.today)) {
-                        TextButton(onClick = {
-                            selectedEpoch = state.today.toEpochDay()
-                            monthText = YearMonth.from(state.today).toString()
-                        }) { Text("Back to today") }
-                    }
-                }
-            }
-            item { SectionHeader(formatDay(selected)) }
-            if (items.isEmpty()) item { Text("Nothing planned.", style = MaterialTheme.typography.bodyMedium) }
-            items(items, key = { "item-${it.reminder?.id}" }) { item ->
-                AgendaRow(
-                    item,
-                    onDone = { done -> item.reminder?.let { viewModel.setDone(it.id, selected, done) } },
-                    onOpen = { editing = item.reminder }
+        }
+        itemsIndexed(items, key = { _, it -> "item-${it.reminder?.id}" }) { i, item ->
+            val position = RowPosition(i, items.size + if (clash != null) 1 else 0)
+            val reminder = item.reminder
+            if (reminder == null) {
+                GroupSurface(position = position) { ValueRow(item.title, icon = Icons.Outlined.WaterDrop) }
+            } else {
+                PlanRow(
+                    item = item,
+                    reminder = reminder,
+                    detail = planDetail(item),
+                    position = position,
+                    // Finishing a later day of a repeating reminder would also finish every day before it.
+                    onDone = if (reminder.repeat != Repeat.NONE && selected.isAfter(state.today)) null
+                    else ({ done -> viewModel.setDone(reminder.id, selected, done) }),
+                    onOpen = { editing = reminder },
+                    onDelete = { delete(reminder) }
                 )
             }
-            if (spent > 0) item { Text("Spent on this day: ${money(spent)}", style = MaterialTheme.typography.bodyMedium) }
+        }
+        clash?.let { (a, b) -> item(key = "clash") { ClashNote(a, b) } }
+        if (spent > 0) {
+            item(key = "spent") { GroupSurface(modifier = Modifier.padding(top = 16.dp)) { ValueRow("Spent on this day", money(spent)) } }
         }
     }
 
@@ -138,7 +161,7 @@ fun CalendarScreen(viewModel: PlanViewModel) {
             },
             onDelete = if (reminder.id == 0L) null else {
                 {
-                    viewModel.deleteReminder(reminder.id)
+                    delete(reminder)
                     editing = null
                 }
             }
@@ -214,6 +237,7 @@ private fun DayCell(day: LocalDate, isSelected: Boolean, isToday: Boolean, remin
         ) {
             Text(
                 "${day.dayOfMonth}",
+                style = MaterialTheme.typography.bodyLarge.tabular(),
                 fontWeight = if (isToday) FontWeight.Bold else null,
                 color = when {
                     isSelected -> MaterialTheme.colorScheme.onPrimary

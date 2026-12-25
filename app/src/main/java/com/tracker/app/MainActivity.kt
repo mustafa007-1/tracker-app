@@ -191,10 +191,10 @@ private fun TrackerApp(app: TrackerApplication) {
                     composable(Tab.ASSISTANT.route) { AssistantScreen(viewModel(factory = factory)) }
                     composable(Tab.MONEY.route) { MoneyScreen(plan) }
                     composable(Tab.MORE.route) { MoreScreen(plan) { navController.navigate(it) { launchSingleTop = true } } }
-                    composable("milk") { MilkScreen(viewModel(factory = factory)) }
-                    composable("rentees") { RenteesScreen(viewModel(factory = factory)) }
-                    composable("garage") { GarageScreen(viewModel(factory = factory)) }
-                    composable("settings") { SettingsScreen(viewModel(factory = factory)) }
+                    composable("milk") { MilkScreen(viewModel(factory = factory), onBack = { navController.popBackStack() }) }
+                    composable("rentees") { RenteesScreen(viewModel(factory = factory), onBack = { navController.popBackStack() }) }
+                    composable("garage") { GarageScreen(viewModel(factory = factory), onBack = { navController.popBackStack() }) }
+                    composable("settings") { SettingsScreen(viewModel(factory = factory), onBack = { navController.popBackStack() }) }
                 }
             }
         }

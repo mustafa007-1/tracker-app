@@ -1,29 +1,12 @@
 package com.tracker.app.ui.money
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tracker.app.assistant.dayName
@@ -40,10 +22,19 @@ import com.tracker.app.data.ExpenseCategory
 import com.tracker.app.data.MoneyMath
 import com.tracker.app.ui.PlanViewModel
 import com.tracker.app.ui.components.ExpenseDialog
+import com.tracker.app.ui.components.GroupSurface
+import com.tracker.app.ui.components.GroupTitle
+import com.tracker.app.ui.components.Hairline
+import com.tracker.app.ui.components.ListScreen
+import com.tracker.app.ui.components.MonthArrows
+import com.tracker.app.ui.components.Note
 import com.tracker.app.ui.components.NumberInputDialog
-import com.tracker.app.ui.components.SectionHeader
+import com.tracker.app.ui.components.RoundAdd
+import com.tracker.app.ui.components.RowPosition
+import com.tracker.app.ui.components.ThinBar
+import com.tracker.app.ui.components.ValueRow
 import com.tracker.app.ui.components.money
-import com.tracker.app.ui.today.BudgetBar
+import com.tracker.app.ui.theme.tabular
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -63,93 +54,69 @@ fun MoneyScreen(viewModel: PlanViewModel) {
     val total = items.sumOf { it.amount }
     val categories = MoneyMath.byCategory(items)
 
-    Scaffold(
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = {
-                    val day = if (isNow) state.today else month.atEndOfMonth().coerceAtMost(state.today)
-                    editing = Expense(amount = 0.0, category = ExpenseCategory.OTHER, note = "", epochDay = day.toEpochDay())
-                },
-                icon = { Icon(Icons.Filled.Add, contentDescription = "Add expense") }, // the text is not read out
-                text = { Text("Add expense") }
-            )
+    ListScreen(
+        title = month.format(monthFormat),
+        trailing = { MonthArrows({ monthText = month.minusMonths(1).toString() }, { monthText = month.plusMonths(1).toString() }, nextEnabled = !isNow) },
+        dock = {
+            RoundAdd("Add expense") {
+                val day = if (isNow) state.today else month.atEndOfMonth().coerceAtMost(state.today)
+                editing = Expense(amount = 0.0, category = ExpenseCategory.OTHER, note = "", epochDay = day.toEpochDay())
+            }
         }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(month.format(monthFormat), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-                    IconButton(onClick = { monthText = month.minusMonths(1).toString() }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Previous month")
+    ) {
+        item(key = "spent") {
+            GroupSurface {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column {
+                        Text("Spent", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(money(total), style = MaterialTheme.typography.headlineLarge.tabular(), modifier = Modifier.padding(top = 2.dp))
                     }
-                    IconButton(onClick = { monthText = month.plusMonths(1).toString() }, enabled = !isNow) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Next month")
-                    }
+                    if (state.budget > 0) ThinBar(total / state.budget, over = total > state.budget)
+                    if (isNow) state.budgetNote?.let { Note(it) }
                 }
+                Hairline(Modifier.padding(start = 16.dp))
+                ValueRow(
+                    if (state.budget > 0) "Monthly budget" else "Set a monthly budget",
+                    if (state.budget > 0) money(state.budget) else null,
+                    onClick = { editBudget = true }
+                )
             }
-            item {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Spent", style = MaterialTheme.typography.bodyMedium)
-                        Text(money(total), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-                        if (state.budget > 0) BudgetBar(total, state.budget)
-                        if (isNow) state.budgetNote?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                        TextButton(onClick = { editBudget = true }, contentPadding = PaddingValues(0.dp)) {
-                            Text(if (state.budget > 0) "Monthly budget: ${money(state.budget)}" else "Set a monthly budget")
-                        }
-                    }
-                }
-            }
-            if (categories.isNotEmpty()) {
-                item { SectionHeader("By category") }
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        }
+        if (categories.isNotEmpty()) {
+            item(key = "categories") { GroupTitle("By category") }
+            item(key = "bars") {
+                GroupSurface {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         categories.forEach { c ->
-                            Column {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row {
                                     Text(c.category, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                                    Text(money(c.amount), style = MaterialTheme.typography.bodyMedium)
+                                    Text(money(c.amount), style = MaterialTheme.typography.titleSmall.tabular())
                                 }
                                 // Compared with the largest category, so the bars are easy to rank.
-                                LinearProgressIndicator(
-                                    progress = { (c.amount / categories.first().amount).toFloat() },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 4.dp)
-                                        .height(8.dp)
-                                )
+                                ThinBar(c.amount / categories.first().amount)
                             }
                         }
                     }
                 }
             }
-            item { SectionHeader("Entries") }
-            if (items.isEmpty()) item { Text("No spending in this month.", style = MaterialTheme.typography.bodyMedium) }
-            itemsIndexed(items) { _, s ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(if (s.expense != null) Modifier.clickable { editing = s.expense } else Modifier)
-                ) {
-                    Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(s.label, style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                "${dayName(s.day, state.today).replaceFirstChar(Char::uppercase)} · ${s.category}" +
-                                    if (s.expense == null) " (added by the bill)" else "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Text(money(s.amount), style = MaterialTheme.typography.titleMedium)
-                    }
-                }
+        }
+        item(key = "entries") { GroupTitle("Entries") }
+        if (items.isEmpty()) {
+            item(key = "nothing") {
+                GroupSurface { Text("No spending in this month", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp)) }
+            }
+        }
+        itemsIndexed(items) { i, s ->
+            GroupSurface(position = RowPosition(i, items.size), lineStart = 16.dp) {
+                ValueRow(
+                    s.label,
+                    money(s.amount),
+                    detail = "${dayName(s.day, state.today).replaceFirstChar(Char::uppercase)} · ${s.category}" +
+                        if (s.expense == null) " (added by the bill)" else "",
+                    onClickLabel = "Edit",
+                    onClick = s.expense?.let { { editing = it } }
+                )
             }
         }
     }

@@ -19,7 +19,7 @@ jobs:
         id: build
         run: |
           set +e; mkdir -p /tmp/out; chmod +x gradlew
-          ./gradlew assembleDebug --continue --console=plain > /tmp/out/build.txt 2>&1; echo "exit=$?" | tee /tmp/out/exit.txt
+          ./gradlew testDebugUnitTest assembleDebug assembleRelease --continue --console=plain > /tmp/out/build.txt 2>&1; echo "exit=$?" | tee /tmp/out/exit.txt
           python3 - <<'P' > /tmp/out/tests.txt
           import glob, xml.etree.ElementTree as E
           t = f = 0
@@ -30,6 +30,8 @@ jobs:
           print("TOTAL", t, "failed", f)
           P
           true
+          ./gradlew lintDebug --console=plain > /tmp/out/lint_run.txt 2>&1; cp app/build/reports/lint-results-debug.txt /tmp/out/lint.txt || true
+          mkdir -p /tmp/out/apk; cp app/build/outputs/apk/release/*.apk /tmp/out/apk/release.apk; cp $ANDROID_HOME/build-tools/34.0.0/lib/apksigner.jar /tmp/out/apk/
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/new.apk && echo "apk=yes" >> "$GITHUB_OUTPUT"
           exit 0
       - name: KVM

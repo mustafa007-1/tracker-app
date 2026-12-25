@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -12,8 +11,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,27 +53,23 @@ fun ExpenseDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                OutlinedTextField(
+                QuietField(
                     value = amount,
                     onValueChange = { amount = it },
-                    label = { Text("Amount (${LocalCurrency.current.trim()})") },
-                    singleLine = true,
+                    label = "Amount (${LocalCurrency.current.trim()})",
                     isError = amount.isNotEmpty() && value == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth()
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                 )
-                OutlinedTextField(
+                QuietField(
                     value = note,
                     onValueChange = {
                         if (it.length <= 120) note = it
                         if (!chosen) category = ExpenseCategory.find(note) ?: ExpenseCategory.OTHER
                     },
-                    label = { Text("For what?") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth()
+                    label = "For what?",
+                    keyboardOptions = KeyboardOptions(autoCorrect = false, capitalization = KeyboardCapitalization.Sentences)
                 )
-                OutlinedButton(onClick = { pickDay = true }, modifier = Modifier.fillMaxWidth()) { Text(formatDay(day)) }
+                GroupSurface { ValueRow("Day", formatShortDay(day), onClickLabel = "Change", onClick = { pickDay = true }) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ExpenseCategory.entries.forEach {
                         FilterChip(
@@ -102,7 +95,7 @@ fun ExpenseDialog(
                 }
             ) { Text("Save") }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
     )
 
     if (pickDay) {

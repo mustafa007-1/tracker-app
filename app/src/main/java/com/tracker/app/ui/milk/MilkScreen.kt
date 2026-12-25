@@ -1,27 +1,19 @@
 package com.tracker.app.ui.milk
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.EventBusy
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,28 +26,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tracker.app.data.MilkCalculator
 import com.tracker.app.data.MilkSummary
+import com.tracker.app.ui.components.BigNumber
 import com.tracker.app.ui.components.ConfirmDialog
+import com.tracker.app.ui.components.GroupSurface
+import com.tracker.app.ui.components.GroupTitle
+import com.tracker.app.ui.components.Hairline
+import com.tracker.app.ui.components.ListScreen
 import com.tracker.app.ui.components.NumberInputDialog
-import com.tracker.app.ui.components.PaidGreen
-import com.tracker.app.ui.components.PaymentRow
-import com.tracker.app.ui.components.SectionHeader
-import com.tracker.app.ui.components.SummaryStatCard
-import com.tracker.app.ui.components.UnpaidRed
+import com.tracker.app.ui.components.RowPosition
+import com.tracker.app.ui.components.ValueRow
 import com.tracker.app.ui.components.formatDay
 import com.tracker.app.ui.components.formatLiters
 import com.tracker.app.ui.components.formatShortDay
 import com.tracker.app.ui.components.money
+import com.tracker.app.ui.components.payments
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MilkScreen(viewModel: MilkViewModel) {
+fun MilkScreen(viewModel: MilkViewModel, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsState()
     var showDatePicker by remember { mutableStateOf(false) }
     var showPriceEdit by remember { mutableStateOf(false) }
@@ -66,120 +62,57 @@ fun MilkScreen(viewModel: MilkViewModel) {
     val settings = state.settings
     val unpaid = summary?.totalUnpaidAmount ?: 0.0
 
-    Scaffold(
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { showDatePicker = true },
-                icon = { Icon(Icons.Filled.EventBusy, contentDescription = "Add skipped day") }, // the text is not read out
-                text = { Text("Add skipped day") }
-            )
-        }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item { Text("Milk Tracker", style = MaterialTheme.typography.headlineMedium) }
-
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SummaryStatCard(
-                        title = "This month",
-                        value = formatLiters(summary?.thisMonthLiters ?: 0.0),
-                        modifier = Modifier.weight(1f)
-                    )
-                    SummaryStatCard(
-                        title = "This month's bill",
-                        value = money(summary?.thisMonthAmount ?: 0.0),
-                        modifier = Modifier.weight(1f)
-                    )
-                }
+    ListScreen(
+        title = "Milk",
+        onBack = onBack,
+        dock = { Button(onClick = { showDatePicker = true }, modifier = Modifier.heightIn(min = 52.dp)) { Text("Add skipped day") } }
+    ) {
+        item(key = "bill") {
+            BigNumber("Unpaid", money(unpaid), summary?.let { "${formatLiters(it.unpaidLiters)} since ${formatShortDay(it.unpaidSince)}" }) {
+                Button(
+                    onClick = { showPayConfirm = true },
+                    enabled = unpaid > 0,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                        .heightIn(min = 48.dp)
+                ) { Text("Mark as Paid") }
             }
-            item {
-                SummaryStatCard(
-                    title = "Total unpaid (carry-forward included)",
-                    value = money(unpaid),
-                    valueColor = if (unpaid > 0) UnpaidRed else PaidGreen,
-                    subtitle = summary?.let {
-                        "${formatLiters(it.unpaidLiters)} since ${formatShortDay(it.unpaidSince)}"
-                    }
+        }
+        item(key = "plan") {
+            GroupSurface(modifier = Modifier.padding(top = 16.dp)) {
+                ValueRow("This month", money(summary?.thisMonthAmount ?: 0.0), detail = formatLiters(summary?.thisMonthLiters ?: 0.0))
+                Hairline(Modifier.padding(start = 16.dp))
+                ValueRow("Price per liter", money(settings?.plan?.pricePerLiter ?: 0.0), onClickLabel = "Change", onClick = { showPriceEdit = true })
+                Hairline(Modifier.padding(start = 16.dp))
+                ValueRow(
+                    "Next milk day",
+                    summary?.nextMilkDay?.format(nextDay) ?: "–",
+                    detail = "${formatLiters(settings?.plan?.litersPerVisit ?: 0.0)} each time"
                 )
             }
+        }
 
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Button(
-                        onClick = { showPayConfirm = true },
-                        enabled = unpaid > 0,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Mark as Paid")
-                    }
-                    OutlinedButton(
-                        onClick = { showPriceEdit = true },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text("Price: ${money(settings?.plan?.pricePerLiter ?: 0.0)}/L")
-                    }
-                }
-            }
-
-            if (summary != null) {
-                item {
-                    Text(
-                        "Agla milk day: ${summary.nextMilkDay?.let(::formatDay) ?: "-"} · " +
-                            "${formatLiters(settings?.plan?.litersPerVisit ?: 0.0)} har visit",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            item { SectionHeader("Skipped days (unpaid period)") }
-
-            val skipped = summary?.unpaidSkippedDays ?: emptyList()
-            if (skipped.isEmpty()) {
-                item {
-                    Text(
-                        "Koi skipped day nahi hai.",
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                }
-            } else {
-                items(skipped, key = { "skipped-${it.toEpochDay()}" }) { day ->
-                    SkippedDayRow(day = day, onRemove = { viewModel.removeSkippedDay(day) })
-                }
-            }
-
-            if (state.upcomingSkips.isNotEmpty()) {
-                item { SectionHeader("Upcoming skips") }
-                items(state.upcomingSkips, key = { "upcoming-${it.toEpochDay()}" }) { day ->
-                    SkippedDayRow(day = day, onRemove = { viewModel.removeSkippedDay(day) })
-                }
-            }
-
-            if (state.payments.isNotEmpty()) {
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        SectionHeader("Payment history")
-                        TextButton(onClick = { showUndoConfirm = true }) { Text("Undo last") }
-                    }
-                }
-                items(state.payments.take(12), key = { "payment-${it.id}" }) { payment ->
-                    PaymentRow(payment)
-                }
+        val skipped = summary?.unpaidSkippedDays ?: emptyList()
+        item(key = "skipped") { GroupTitle("Skipped days") }
+        if (skipped.isEmpty()) {
+            item(key = "none") {
+                GroupSurface { Text("None since the last payment", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp)) }
             }
         }
+        itemsIndexed(skipped, key = { _, it -> "skipped-${it.toEpochDay()}" }) { i, day ->
+            SkippedDayRow(day, RowPosition(i, skipped.size)) { viewModel.removeSkippedDay(day) }
+        }
+
+        val upcoming = state.upcomingSkips
+        if (upcoming.isNotEmpty()) {
+            item(key = "upcoming") { GroupTitle("Planned skips") }
+            itemsIndexed(upcoming, key = { _, it -> "upcoming-${it.toEpochDay()}" }) { i, day ->
+                SkippedDayRow(day, RowPosition(i, upcoming.size)) { viewModel.removeSkippedDay(day) }
+            }
+        }
+
+        payments(state.payments.take(12)) { TextButton(onClick = { showUndoConfirm = true }) { Text("Undo last") } }
     }
 
     if (showDatePicker) {
@@ -210,7 +143,7 @@ fun MilkScreen(viewModel: MilkViewModel) {
                 ) { Text("Add as Skipped") }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showDatePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showDatePicker = false }) { Text("Cancel") }
             }
         ) {
             DatePicker(state = datePickerState)
@@ -264,19 +197,15 @@ fun alsoUnpaidOption(summary: MilkSummary?): String? = summary?.takeIf { it.unpa
     "Also change the unpaid ${formatLiters(it.unpaidLiters)} since ${formatShortDay(it.unpaidSince)}"
 }
 
+private val nextDay = DateTimeFormatter.ofPattern("EEE, d MMM", Locale.ENGLISH)
+
 @Composable
-private fun SkippedDayRow(day: LocalDate, onRemove: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = formatDay(day), fontWeight = FontWeight.Medium)
+private fun SkippedDayRow(day: LocalDate, position: RowPosition, onRemove: () -> Unit) {
+    GroupSurface(position = position, lineStart = 16.dp) {
+        Row(modifier = Modifier.padding(start = 16.dp, top = 4.dp, end = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(formatDay(day), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             IconButton(onClick = onRemove) {
-                Icon(Icons.Filled.Delete, contentDescription = "Remove")
+                Icon(Icons.Rounded.Close, contentDescription = "Remove ${formatDay(day)}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
