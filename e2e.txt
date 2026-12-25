@@ -1,0 +1,21 @@
+Performing Streamed Install
+Success
+
+PASS first start
+PASS assistant: save, change, ask
+PASS home
+PASS calendar
+PASS edit, delete, undo
+PASS money
+PASS milk: price, pay, undo
+PASS rentees: paid, not paid, dues
+PASS garage
+PASS settings
+PASS data after restart
+PASS dark
+PASS 200% text
+PASS small phone
+crashes after tests: none
+{}
+crashes: none
+RESULT 14 passed, 0 failed
